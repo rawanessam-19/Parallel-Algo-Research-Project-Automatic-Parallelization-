@@ -1,0 +1,16 @@
+﻿# Compiled executables
+*.exe
+*.o
+*.obj
+
+# Temporary files
+*.tmp
+*.log
+*~
+
+# Benchmark outputs (keep the folder structure)
+results/*.csv
+results/*.txt
+
+# VS Code workspace settings
+.vscode/
