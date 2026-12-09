@@ -1,18 +1,15 @@
-﻿# Compiled executables
+# Generated binary output masks
+results/masks/*.bin
+# Generated binaries and build outputs
 *.exe
-*.o
-*.obj
+*.bin
+bin/
+build/
+data/
 
-# Temporary files
-*.tmp
-*.log
-*~
+# Generated benchmark masks
+results/masks/
+results/c_masks/
 
-# Benchmark outputs (keep the folder structure)
-results/*.csv
-results/*.txt
-
-# VS Code workspace settings
+# Local editor settings
 .vscode/
-Phase_I_Research_Proposal_Background_Subtraction_v3.docx
-Phase_I_Research_Proposal_Background_Subtraction_v3_no_compiler.docx

@@ -1,162 +1,71 @@
+/*
+ * sequential.c - sequential reference implementation (and the "auto-vectorization" build).
+ *
+ * Same source, two builds (see Makefile):
+ *   bin/sequential : gcc -O3 -fno-tree-vectorize        -> scalar baseline
+ *   bin/auto_vec   : gcc -O3 -DIMPL_NAME="auto_vec"      -> compiler auto-vectorization
+ *
+ * Run:  bin/sequential data/highway_x1.bin -r 10 -T 30 [-o results/masks/sequential.bin]
+ */
+#include "common.h"
 
-#include <opencv2/opencv.hpp>
-#include <iostream>
-#include <vector>
-#include <filesystem>
-#include <algorithm>
-#include <chrono>
-#include <cmath>
+#ifndef IMPL_NAME
+#define IMPL_NAME "sequential"
+#endif
 
-namespace fs = std::filesystem;
-using namespace std;
-using namespace cv;
-
-int main(int argc, char* argv[]) {
-
-    if (argc != 5) {
-        cout << "Usage: program <sequence_folder> <output_folder> "
-             << "<training_frames> <threshold>\n";
-        return 1;
+/* Stage 1: per-pixel sum over the M training frames (integer, exact). */
+static void estimate_background(const uint8_t *__restrict train, int M, int n,
+                                uint32_t *__restrict sum) {
+    for (int i = 0; i < n; i++) {
+        uint32_t s = 0;
+        for (int j = 0; j < M; j++) s += train[(size_t)j * n + i];
+        sum[i] = s;
     }
+}
 
-    fs::path sequencePath = argv[1];
-    fs::path outputPath = argv[2];
-
-    int M = stoi(argv[3]);
-    int threshold = stoi(argv[4]);
-
-    fs::path inputPath = sequencePath / "input";
-
-    if (!fs::exists(inputPath)) {
-        cerr << "Input folder not found: " << inputPath << endl;
-        return 1;
-    }
-
-    fs::create_directories(outputPath);
-
-    vector<fs::path> files;
-
-    for (const auto& entry : fs::directory_iterator(inputPath)) {
-        if (!entry.is_regular_file()) continue;
-
-        string ext = entry.path().extension().string();
-        transform(ext.begin(), ext.end(), ext.begin(), ::tolower);
-
-        if (ext == ".jpg" || ext == ".jpeg" ||
-            ext == ".png" || ext == ".bmp") {
-            files.push_back(entry.path());
+/* Stage 2: foreground classification of the K test frames. */
+static void classify(const uint8_t *__restrict test, int K, int n,
+                     const uint32_t *__restrict sum, int M, int T,
+                     uint8_t *__restrict mask) {
+    const int32_t thr = (int32_t)T * M;
+    for (int k = 0; k < K; k++) {
+        const uint8_t *cur = test + (size_t)k * n;
+        uint8_t *out = mask + (size_t)k * n;
+        for (int i = 0; i < n; i++) {
+            int32_t d = (int32_t)cur[i] * M - (int32_t)sum[i];
+            if (d < 0) d = -d;
+            out[i] = (d > thr) ? 255 : 0;
         }
     }
+}
 
-    sort(files.begin(), files.end());
+int main(int argc, char **argv) {
+    Opts o = parse_args(argc, argv);
+    if (!o.data) { usage(argv[0]); return 1; }
 
-    if (files.size() <= M || M <= 0) {
-        cerr << "Invalid training frame count." << endl;
-        return 1;
+    Data d;
+    double t0 = now_s();
+    if (load_data(o.data, &d)) return 1;
+    fprintf(stderr, "[%s] loaded %s in %.3f s\n", IMPL_NAME, o.data, now_s() - t0);
+
+    int n = d.w * d.h;
+    uint32_t *sum = (uint32_t *)malloc(sizeof(uint32_t) * (size_t)n);
+    uint8_t *mask = (uint8_t *)malloc((size_t)d.K * n);
+    double *bg = (double *)malloc(sizeof(double) * o.reps);
+    double *th = (double *)malloc(sizeof(double) * o.reps);
+    double *cm = (double *)calloc(o.reps, sizeof(double));
+
+    for (int r = -1; r < o.reps; r++) {            /* r = -1 is the warm-up run */
+        double a = now_s();
+        estimate_background(d.train, d.M, n, sum);
+        double b = now_s();
+        classify(d.test, d.K, n, sum, d.M, o.T, mask);
+        double c = now_s();
+        if (r >= 0) { bg[r] = b - a; th[r] = c - b; }
     }
 
-    cout << "Total frames: " << files.size() << endl;
-    cout << "Training frames: " << M << endl;
-    cout << "Threshold: " << threshold << endl;
-
-    vector<Mat> trainingFrames;
-
-    for (int i = 0; i < M; i++) {
-        Mat frame = imread(files[i].string(), IMREAD_GRAYSCALE);
-
-        if (frame.empty()) {
-            cerr << "Cannot read: " << files[i] << endl;
-            return 1;
-        }
-
-        trainingFrames.push_back(frame);
-    }
-
-    int rows = trainingFrames[0].rows;
-    int cols = trainingFrames[0].cols;
-
-    for (const Mat& frame : trainingFrames) {
-        if (frame.rows != rows || frame.cols != cols) {
-            cerr << "Inconsistent image dimensions." << endl;
-            return 1;
-        }
-    }
-
-    double computeTime = 0.0;
-
-    Mat background(rows, cols, CV_32F);
-
-    auto start = chrono::high_resolution_clock::now();
-
-    // Background estimation
-    for (int y = 0; y < rows; y++) {
-
-        float* bg = background.ptr<float>(y);
-
-        for (int x = 0; x < cols; x++) {
-
-            float sum = 0.0f;
-
-            for (int k = 0; k < M; k++) {
-                sum += trainingFrames[k].ptr<uchar>(y)[x];
-            }
-
-            bg[x] = sum / M;
-        }
-    }
-
-    auto stop = chrono::high_resolution_clock::now();
-
-    computeTime += chrono::duration<double>(stop - start).count();
-
-    int processed = 0;
-
-    // Foreground classification
-    for (size_t i = M; i < files.size(); i++) {
-
-        Mat current = imread(files[i].string(), IMREAD_GRAYSCALE);
-
-        if (current.empty()) continue;
-
-        if (current.rows != rows || current.cols != cols) {
-            cerr << "Dimension mismatch: " << files[i] << endl;
-            return 1;
-        }
-
-        Mat mask(rows, cols, CV_8U);
-
-        start = chrono::high_resolution_clock::now();
-
-        for (int y = 0; y < rows; y++) {
-
-            const uchar* currentRow = current.ptr<uchar>(y);
-            const float* bg = background.ptr<float>(y);
-            uchar* outputRow = mask.ptr<uchar>(y);
-
-            for (int x = 0; x < cols; x++) {
-
-                float difference = abs(currentRow[x] - bg[x]);
-
-                outputRow[x] =
-                    (difference > threshold) ? 255 : 0;
-            }
-        }
-
-        stop = chrono::high_resolution_clock::now();
-
-        computeTime += chrono::duration<double>(stop - start).count();
-
-        fs::path outputFile =
-            outputPath / (files[i].stem().string() + ".png");
-
-        imwrite(outputFile.string(), mask);
-
-        processed++;
-    }
-
-    cout << "\nSequential execution completed.\n";
-    cout << "Processed frames: " << processed << endl;
-    cout << "Computation time: " << computeTime << " seconds\n";
-
+    long long fg = count_fg(mask, (size_t)d.K * n);
+    if (o.out) write_masks(o.out, d.w, d.h, d.K, mask);
+    report(IMPL_NAME, 1, d.w, d.h, d.M, d.K, o.T, o.reps, bg, th, cm, fg);
     return 0;
 }
