@@ -1,0 +1,15 @@
+include/common.h:119:23: optimized: loop vectorized using 32 byte vectors
+include/common.h:119:23: optimized: loop vectorized using 16 byte vectors
+include/common.h:116:23: optimized: loop vectorized using 32 byte vectors
+include/common.h:109:26: optimized: loop vectorized using 32 byte vectors
+include/common.h:109:26: optimized: loop vectorized using 16 byte vectors
+src/auto_parallel.c:52:23: optimized: loop vectorized using 32 byte vectors
+src/auto_parallel.c:52:23: optimized: loop vectorized using 16 byte vectors
+src/auto_parallel.c:59:5: optimized: basic block part vectorized using 32 byte vectors
+src/auto_parallel.c:59:5: optimized: basic block part vectorized using 32 byte vectors
+src/auto_parallel.c:59:5: optimized: basic block part vectorized using 32 byte vectors
+include/common.h:138:50: optimized: loop vectorized using 32 byte vectors
+include/common.h:138:50: optimized:  loop versioned for vectorization because of possible aliasing
+include/common.h:138:50: optimized: loop vectorized using 16 byte vectors
+src/auto_parallel.c:52:23: optimized: loop vectorized using 32 byte vectors
+src/auto_parallel.c:52:23: optimized: loop vectorized using 16 byte vectors

@@ -1,174 +1,88 @@
-# CSE444 Research Project — Automatic Parallelization for Background Subtraction
+# CSE355 Research Project: Automatic Parallelization of Background Subtraction
 
-This project evaluates compiler-assisted and explicit parallelization techniques for a background-subtraction workload. The implementations are written in C, with an ISPC SIMD kernel, and are benchmarked on the `highway_x1` and `highway_x4` datasets.
+Team 8: Rawan Essam Hussein (23P0309), Ahmed Mohamed Elshahed (23P0088)
 
-> **Environment used for the reported experiments:** Windows 10/11, PowerShell, GCC/MSYS2 UCRT64, MS-MPI, and ISPC 1.32.0. Commands below are PowerShell commands unless otherwise stated. Run them from the project root.
+We take a sequential C implementation of frame-averaging background subtraction and compare compiler-driven parallelization (GCC auto-vectorization and `-ftree-parallelize-loops`) with explicit OpenMP, MPI, ISPC and ISPC+OpenMP versions. Every version is checked pixel by pixel against the sequential output.
 
-## 1. Project structure
+- Phase I proposal: `docs/Phase_I_Research_Proposal_Background_Subtraction.pdf`
+- **Phase II paper: `paper/phase2_paper.pdf`** (LaTeX source in `paper/`)
 
-| Path | Purpose |
+## Main results (AMD Ryzen 7 7435HS laptop, 8 cores, AVX2, WSL2 Ubuntu 24.04, GCC 13.3, `-O3 -march=native`)
+
+Speedup over the **vectorized** sequential build (mean of 30 runs). Full tables in `results/summary_all.csv`.
+
+| Version | Highway 320x240 | Highway 1280x960 | Pedestrians 360x240 |
+|---|---:|---:|---:|
+| GCC auto-parallel, 8 threads | 2.90x | 5.69x | 2.64x |
+| OpenMP, 8 threads | 2.76x | 5.70x | 2.54x |
+| MPI, 8 processes | 0.65x | 2.84x | 0.55x |
+| ISPC, 1 core | 1.79x | 4.14x | 1.51x |
+| ISPC + OpenMP, 8 threads | 3.14x | 13.74x | 2.75x |
+
+All 16 configurations produced bit-identical masks on all 6 datasets (96 comparisons, 0 mismatching pixels; see `results/log_*.txt`).
+
+## Project layout
+
+| Path | Contents |
 |---|---|
-| `include/common.h` | Shared algorithm/data definitions and benchmark support |
-| `src/sequential.c` | Sequential reference implementation |
-| `src/auto_parallel.c` | GCC loop auto-parallelization build (no OpenMP pragmas in the source) |
-| `src/openmp.c` | Explicit OpenMP implementation |
-| `src/mpi.c` | MPI implementation (scatter, compute, gather) |
-| `src/ispc_kernel.ispc`, `src/ispc_main.c` | ISPC SIMD kernel and C driver |
-| `include/image_io.h`, `include/stb_image.h`, `include/stb_image_write.h` | Image I/O interface and STB headers |
-| `src/image_io.c` | Image I/O wrapper implementation |
-| `tools/prepare_data.c` | Dataset preparation using the image I/O wrapper |
-| `tools/plot_performance.py` | Generates performance comparison figures from summary CSV files |
-| `bin/` | Compiled executables |
-| `build/` | Compiler reports and ISPC build outputs |
-| `data/` | Prepared binary datasets |
-| `results/` | Benchmark CSVs, summaries, profiling outputs, and figures |
+| `include/common.h` | Shared timer, data loader, command-line options and CSV reporting |
+| `src/sequential.c` | Sequential reference (also built as `auto_vec`); `-DINTERCHANGE` selects the interchanged background loop |
+| `src/auto_parallel.c` | Same kernels with no pragmas, for `-ftree-parallelize-loops` |
+| `src/openmp.c` | Explicit OpenMP version |
+| `src/mpi.c` | MPI version (block distribution with `MPI_Type_vector`) |
+| `src/ispc_kernel.ispc`, `src/ispc_main.c` | ISPC kernels; driver builds `ispc` (1 core) and `ispc_omp` (ISPC + OpenMP) |
+| `src/image_io.c`, `include/image_io.h`, `include/stb_*.h` | Image loading (stb_image) |
+| `tools/prepare_data.c` | CDnet frames to binary dataset |
+| `tools/run_benchmarks.c` | Runs every version, checks correctness, writes CSVs |
+| `tools/compare_masks.c` | Counts mismatching pixels between two mask files |
+| `tools/plot_performance.py` | Builds `results/summary_all.csv` and the paper figures |
+| `scripts/run_all.sh` | The full experiment used for the paper |
+| `results/` | Raw CSVs, logs, machine info, profiling, compiler reports, figures |
+| `paper/` | Phase II paper (LaTeX + PDF) |
 
-Generated files in `bin/`, `build/`, `data/`, and `results/` are experiment outputs, not source code.
+## How to reproduce
 
-## 2. Algorithm
+Needs GCC with OpenMP, an MPI implementation, ISPC 1.32 (optional) and Python 3 with matplotlib. On Windows, use WSL2 or MSYS2.
 
-For each pixel position `i`, the training frames are accumulated:
-
-```text
-sum[i] = Σ train[j][i]
-mask[i] = 255 if abs(cur[i] * M - sum[i]) > T * M, otherwise 0
+```sh
+make all ablation        # build every version (ISPC=/path/to/ispc if not on PATH)
+make data                # build data/*.bin from datasets/baseline/{highway,pedestrians}
+sh scripts/run_all.sh    # 30 reps, 1,2,4 workers, correctness check, ablation
+python3 tools/plot_performance.py
+cd paper && pdflatex phase2_paper.tex && pdflatex phase2_paper.tex
 ```
 
-Here, `M` is the number of training frames and `T` is the threshold. The integer formulation avoids floating-point reduction-order differences. Correctness is evaluated by comparing output masks pixel by pixel.
+A single dataset can be run with, for example:
 
-## 3. Datasets
-
-| Dataset | Resolution | Training frames (M) | Test frames (K) | Scale |
-|---|---:|---:|---:|---:|
-| `highway_x1` | 320 × 240 | 100 | 1000 | 1× |
-| `highway_x4` | 1280 × 960 | 50 | 100 | 4× |
-
-**Comparison caveat:** x1 and x4 do not differ only in image resolution. Their training-frame counts and test-frame counts also differ. Therefore, performance differences between these datasets cannot be attributed to resolution alone.
-
-## 4. Implementations and build environment
-
-The tested implementations are:
-
-- Sequential reference, compiled with vectorization disabled for the scalar baseline.
-- GCC auto-vectorized version.
-- GCC auto-parallelized versions configured for 2, 4, and 8 loop workers.
-- OpenMP versions using 1, 2, and 4 threads.
-- MPI versions using 1, 2, and 4 processes.
-- ISPC SIMD implementation.
-
-The project was built successfully with GCC/MSYS2, MS-MPI, and ISPC 1.32.0. The ISPC link emitted a `.drectve` warning, but the executable was produced and ran successfully.
-
-Example build commands used in the Windows environment:
-
-```powershell
-# Sequential scalar baseline
-gcc -O3 -std=gnu99 -Iinclude -fno-tree-vectorize src\sequential.c -o bin\sequential.exe -lm
-
-# Auto-vectorized build
-gcc -O3 -std=gnu99 -Iinclude -fopt-info-vec src\sequential.c -o bin\auto_vec.exe -lm 2> build\auto_vec.vec.txt
-
-# GCC auto-parallelization builds
-foreach ($n in 2, 4, 8) {
-    gcc -O3 -std=gnu99 -Iinclude -fopenmp "-ftree-parallelize-loops=$n" -fopt-info-vec -fdump-tree-parloops-details src\auto_parallel.c -o "bin\auto_parallel_$n.exe" -lm 2> "build\auto_parallel_$n.vec.txt"
-}
-
-# OpenMP and MPI
-gcc -O3 -std=gnu99 -Iinclude -fopenmp src\openmp.c -o bin\openmp.exe -lm
-mpicc -O3 -std=gnu99 -Iinclude src\mpi.c -o bin\mpi.exe -lm
-
-# ISPC
-$ispc = "F:\Semester 7\Parallel Algo\Project\ispc-v1.32.0-windows\bin\ispc.exe"
-& $ispc -O3 --target=host src\ispc_kernel.ispc -o build\ispc_kernel.o -h build\ispc_kernel_ispc.h
-gcc -O3 -std=gnu99 -Iinclude -Ibuild src\ispc_main.c build\ispc_kernel.o -o bin\ispc_bin.exe -lm
+```sh
+bin/run_benchmarks data/highway_x1.bin highway_x1 30 1,2,4 --check -T 30
 ```
 
-The compiler reports in `build/` are useful evidence for the paper. GCC's parloops dump contains both successful and failed loop analyses; a `SUCCESS: may be parallelized` entry applies to the specific reported loop, not necessarily every loop in the program.
+On Windows with MS-MPI the runner calls `mpiexec -n`. Use `ARCH=` (empty) to build for generic x86-64 instead of the host CPU.
 
-## 5. Correctness and benchmarking
+## Datasets
 
-The benchmark runner was used with correctness checking enabled. All ten optimized variants tested against the sequential output were pixel-identical on both datasets, with zero mismatching pixels.
+| Name | Scene | Resolution | M (training) | K (test) |
+|---|---|---|---:|---:|
+| highway_x1 | highway | 320x240 | 100 | 1000 |
+| highway_x4 | highway | 1280x960 | 50 | 100 |
+| pedestrians_x1 | pedestrians | 360x240 | 100 | 800 |
+| highway_s1 / s2 / s4 | highway | 320x240 / 640x480 / 1280x960 | 50 | 100 |
 
-Commands used:
+The `s1`-`s4` sets keep M and K fixed so that only the resolution changes. Test frames start at each scene's temporal ROI. The x1 and x4 files match the SHA-256 hashes of our Phase I data:
+`16ff8b99...b7ec98` (x1) and `eb74abbc...790f1a` (x4).
 
-```powershell
-bin\run_benchmarks.exe datasets\baseline\highway_x1.bin highway_x1 10 1,2,4 --check -T 30
-bin\run_benchmarks.exe datasets\baseline\highway_x4.bin highway_x4 10 1,2,4 --check -T 30
-```
+## Profiling
 
-The benchmark CSVs and summary CSVs are stored under `results/`. The plotting script reads `summary_highway_x1.csv` and `summary_highway_x4.csv` (not raw benchmark CSVs) and generates:
+- `results/profiling/gprof_laptop_x1.txt`, `gprof_laptop_x4.txt` (laptop, used in the paper): `classify` takes 88% / 39% of the time, `estimate_background` 12% / 59%. `gprof_sequential_*.txt` are the same runs from an earlier Linux VM.
+- `results/profiling/perf_*.txt` (laptop): perf sampling gives the same split as gprof; hardware counters show IPC 3.53 vs 1.82 and L1-D miss rate 6.4% vs 18.2% (small vs large frames). `perf_annotate_estimate_background_x4.txt` shows 91% of stage-1 samples stalled on the strided load. Re-run with `sh scripts/profile_perf_vtune.sh` (also runs VTune if installed; run `source /opt/intel/oneapi/vtune/latest/env/vars.sh` first).
+- `results/profiling/vtune_*.txt` (laptop, user-mode sampling since the CPU is AMD): hotspots agree with perf on the small frames; on the large frames the VTune collector slows the strided stage 1 (150 -> 386 ms), so its percentages there are only a ranking. The threading analysis of OpenMP with 8 threads shows zero spin/sync overhead. (Gprof needs long runs: we used `-r 100` and `-r 50`; with the default 10 reps it collects too few samples.)
+- `results/profiling/cachegrind_avx2_orig.txt` vs `cachegrind_avx2_ic.txt`: the original background loop misses L1 on every read; the interchanged loop cuts instructions 10.5x and L1 misses 21x. Cachegrind is a simulator, so it was run once on a separate Linux machine; Valgrind does not support AVX-512, so these builds use `-march=x86-64-v3`.
+- `results/compiler_reports/`: GCC vectorization reports and the `parloops` dump (3 loops "SUCCESS: may be parallelized").
 
-- `results/figures/execution_time_comparison.png`
-- `results/figures/speedup_comparison.png`
-- `results/figures/mpi_scaling_total_time.png`
+## Notes on the measurements
 
-Run the plotting script from the project root:
-
-```powershell
-python tools\plot_performance.py
-```
-
-## 6. Measured results
-
-Reported speedups are relative to the scalar sequential baseline. The table shows the best measured worker configuration for each listed implementation family from the current experiment.
-
-| Implementation | x1 speedup | x4 speedup |
-|---|---:|---:|
-| ISPC | **6.6354×** | **3.9787×** |
-| GCC auto-parallel (4 workers) | 4.1271× | 2.9817× |
-| OpenMP (4 threads) | 4.0588× | 2.8344× |
-| MPI (best tested: 2 processes on x1, 4 on x4) | 1.3991× | 1.6157× |
-
-ISPC achieved the lowest execution time in both datasets. GCC auto-parallelization and OpenMP were the next fastest approaches in these runs. MPI showed more limited gains, consistent with communication and process-management overhead for this workload.
-
-**Interpretation cautions:**
-
-1. The scalar baseline was compiled with `-fno-tree-vectorize`; reported speedups therefore compare optimized implementations against a non-vectorized baseline. They are not pure multicore-parallel speedups.
-2. The conventional parallel efficiency formula (`speedup / worker_count`) is not directly meaningful for ISPC when it is recorded as one worker, and values above 1 can occur because the baseline is scalar while the tested implementation uses SIMD. Do not describe such values as conventional parallel efficiency.
-3. The x1 and x4 dataset configurations differ in M and K as well as resolution (see Section 3).
-4. These are measured results from the current machine and software environment; they should not be generalized to other processors without further experiments.
-
-## 7. Profiling status
-
-### Completed
-
-- Benchmark execution-time measurements, speedup calculations, and MPI scaling comparisons.
-- GCC vectorization reports and GCC auto-parallelization analysis dumps.
-
-### Attempted but not successfully completed
-
-- Gprof was built and run, but its output contained no useful function-level samples, including in a small diagnostic test. Do not claim that Gprof identified hotspots.
-- Windows Performance Recorder (WPR) CPU profiling was started and the workload was run, but the trace was not successfully saved/verified. A valid ETL trace and WPA analysis are still required before reporting CPU-sampling or function-hotspot results.
-
-### Still pending
-
-- Save a valid WPR CPU trace and inspect it in Windows Performance Analyzer (WPA), filtering to the benchmark process.
-- Collect process CPU utilization and memory measurements if supported by the available tools.
-- Check whether hardware-counter profiling is supported on this machine. Do not report hardware-counter values unless they are actually collected and verified.
-
-## 8. Image I/O wrapper validation
-
-The STB-based image I/O wrapper was implemented in `include/image_io.h` and `src/image_io.c`, with the required STB headers in `include/`. `tools/prepare_data.c` uses this wrapper to prepare the binary datasets. The wrapper build succeeded, and the generated x1 and x4 dataset hashes matched the original prepared data exactly:
-
-- x1: `16FF8B999C4302D417A33C60E3A4EE843FF91BBC982CF7241C7FDCC179B7EC98`
-- x4: `EB74ABBCBD360A2CF67185EE14AA1E2D63A574719BA5FFA77AC0E4718D790F1A`
-
-Direct GCC compilation was tested. The Makefile target was edited but was not validated with `make` in the Windows PowerShell environment because `make` was unavailable there.
-
-## 9. Remaining work
-
-1. Complete and verify CPU profiling with WPR/WPA.
-2. Collect CPU utilization and memory measurements; test hardware counters if available.
-3. Re-run any final benchmark needed after code changes and preserve the corresponding CSVs.
-4. Write the 4–6 page, 10-point IEEE-style final term paper with the required sections: Title and Abstract, Introduction, Related Work, Proposed Solution, Evaluation and Results, and Conclusion and Future Work.
-5. Prepare the project presentation and discussion.
-
-## 10. Final paper checklist
-
-- Describe the workload, algorithm, and parallelization opportunities.
-- Explain each implementation and its compiler/runtime configuration.
-- Include correctness evidence (zero pixel mismatches).
-- Include execution-time and speedup figures with clearly stated baselines.
-- Discuss SIMD versus thread/process parallelism and MPI overhead.
-- State the dataset and scalar-baseline caveats explicitly.
-- Include only profiling results that were successfully collected and verified.
-- Record the exact CPU model, physical/logical core counts, OS, GCC, MS-MPI, and ISPC versions used for the final experiments.
+- Speedups are reported against both the scalar build (`-fno-tree-vectorize`) and the vectorized build. The vectorized one is the fair baseline; the scalar one mixes SIMD and multicore gains.
+- MPI time includes scatter and gather of the data every run; the CSVs keep computation and communication in separate columns.
+- All versions use the same timer (`now_s()` in `common.h`).
+- A rerun on a 4-core Linux VM (Intel Xeon, AVX-512) and an earlier round with MSYS2 GCC and MS-MPI on Windows gave the same ranking of the models.

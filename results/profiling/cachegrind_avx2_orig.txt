@@ -1,0 +1,276 @@
+--------------------------------------------------------------------------------
+-- Metadata
+--------------------------------------------------------------------------------
+Invocation:       /usr/bin/cg_annotate --show-percs=no /tmp/cg_orig.out
+I1 cache:         65536 B, 64 B, 16-way associative
+D1 cache:         49152 B, 64 B, 12-way associative
+LL cache:         503316480 B, 64 B, 30-way associative
+Command:          /tmp/cg_orig ../../data/highway_x4.bin -r 1
+Events recorded:  Ir I1mr ILmr Dr D1mr DLmr Dw D1mw DLmw
+Events shown:     Ir I1mr ILmr Dr D1mr DLmr Dw D1mw DLmw
+Event sort order: Ir I1mr ILmr Dr D1mr DLmr Dw D1mw DLmw
+Threshold:        0.1%
+Annotation:       on
+
+--------------------------------------------------------------------------------
+-- Summary
+--------------------------------------------------------------------------------
+Ir___________ I1mr_ ILmr_ Dr_________ D1mr_______ DLmr_____ Dw________ D1mw_____ DLmw_____ 
+
+1,307,777,913 1,735 1,722 203,593,126 144,002,163 2,881,377 10,159,037 4,030,175 1,997,275  PROGRAM TOTALS
+
+--------------------------------------------------------------------------------
+-- File:function summary
+--------------------------------------------------------------------------------
+  Ir___________ I1mr ILmr Dr_________ D1mr_______ DLmr_____ Dw________ D1mw_____ DLmw_____  file:function
+
+< 1,176,886,085   23   23 199,681,075 142,080,351 2,879,936 10,137,676 4,029,610 1,996,800  /root/w/proj/results/profiling/../../src/sequential.c:
+    754,483,218    2    2 122,880,002 122,879,938   959,937  2,457,600   189,600    76,800    estimate_background
+    422,402,702   10   10  76,801,024  19,200,406 1,919,999  7,680,022 3,840,004 1,920,000    classify
+
+<   130,560,656   32   32   3,840,152   1,920,013         1         95        10         0  /root/w/proj/results/profiling/../../include/common.h:
+    130,560,026    4    4   3,840,001   1,920,002         0          0         0         0    count_fg
+
+--------------------------------------------------------------------------------
+-- Function:file summary
+--------------------------------------------------------------------------------
+  Ir_________ I1mr ILmr Dr_________ D1mr_______ DLmr_____ Dw_______ D1mw_____ DLmw_____  function:file
+
+> 754,483,218    2    2 122,880,002 122,879,938   959,937 2,457,600   189,600    76,800  estimate_background:/root/w/proj/results/profiling/../../src/sequential.c
+
+> 422,402,702   10   10  76,801,024  19,200,406 1,919,999 7,680,022 3,840,004 1,920,000  classify:/root/w/proj/results/profiling/../../src/sequential.c
+
+> 130,560,026    4    4   3,840,001   1,920,002         0         0         0         0  count_fg:/root/w/proj/results/profiling/../../include/common.h
+
+--------------------------------------------------------------------------------
+-- Annotated source file: /root/w/proj/results/profiling/../../include/common.h
+--------------------------------------------------------------------------------
+Ir_________ I1mr ILmr Dr_______ D1mr_____ DLmr Dw D1mw DLmw 
+
+-- line 28 ----------------------------------------
+          .    .    .         .         .    .  .    .    .  static inline double now_s(void) {
+          .    .    .         .         .    .  .    .    .      LARGE_INTEGER f, c;
+          .    .    .         .         .    .  .    .    .      QueryPerformanceFrequency(&f);
+          .    .    .         .         .    .  .    .    .      QueryPerformanceCounter(&c);
+          .    .    .         .         .    .  .    .    .      return (double)c.QuadPart / (double)f.QuadPart;
+          .    .    .         .         .    .  .    .    .  }
+          .    .    .         .         .    .  .    .    .  #else
+          .    .    .         .         .    .  .    .    .  #include <time.h>
+         32    1    1         8         4    0  8    0    0  static inline double now_s(void) {
+          .    .    .         .         .    .  .    .    .      struct timespec ts;
+         24    0    0         0         0    0  8    2    0      clock_gettime(CLOCK_MONOTONIC, &ts);
+         32    0    0        24         5    1  0    0    0      return (double)ts.tv_sec + (double)ts.tv_nsec * 1e-9;
+         40    1    1        24         0    0  0    0    0  }
+          .    .    .         .         .    .  .    .    .  #endif
+          .    .    .         .         .    .  .    .    .  
+          .    .    .         .         .    .  .    .    .  /* ---------- options ---------- */
+          .    .    .         .         .    .  .    .    .  typedef struct {
+          .    .    .         .         .    .  .    .    .      const char *data;   /* path to .bin data file                */
+          .    .    .         .         .    .  .    .    .      int T;              /* threshold (default 30)                */
+          .    .    .         .         .    .  .    .    .      int reps;           /* timed repetitions (default 10)        */
+          .    .    .         .         .    .  .    .    .      int threads;        /* OpenMP threads (default 1)            */
+          .    .    .         .         .    .  .    .    .      const char *out;    /* optional: write masks to this file    */
+          .    .    .         .         .    .  .    .    .  } Opts;
+          .    .    .         .         .    .  .    .    .  
+          8    1    1         0         0    0  6    1    0  static inline Opts parse_args(int argc, char **argv) {
+          .    .    .         .         .    .  .    .    .      Opts o;
+          5    0    0         0         0    0  0    0    0      o.data = NULL; o.T = 30; o.reps = 10; o.threads = 1; o.out = NULL;
+         25    3    3         3         0    0  3    0    0      for (int i = 1; i < argc; i++) {
+         23    1    1         5         0    0  0    0    0          if (!strcmp(argv[i], "-T") && i + 1 < argc) o.T = atoi(argv[++i]);
+         15    1    1         3         0    0  1    1    0          else if (!strcmp(argv[i], "-r") && i + 1 < argc) o.reps = atoi(argv[++i]);
+          .    .    .         .         .    .  .    .    .          else if (!strcmp(argv[i], "-t") && i + 1 < argc) o.threads = atoi(argv[++i]);
+          .    .    .         .         .    .  .    .    .          else if (!strcmp(argv[i], "-o") && i + 1 < argc) o.out = argv[++i];
+          3    0    0         1         0    0  0    0    0          else if (argv[i][0] != '-') o.data = argv[i];
+          .    .    .         .         .    .  .    .    .      }
+          3    1    1         0         0    0  0    0    0      if (o.reps < 1) o.reps = 1;
+          2    0    0         0         0    0  0    0    0      if (o.threads < 1) o.threads = 1;
+          5    1    1         0         0    0  5    1    0      return o;
+          9    0    0         7         0    0  0    0    0  }
+          .    .    .         .         .    .  .    .    .  
+          .    .    .         .         .    .  .    .    .  static inline void usage(const char *prog) {
+          .    .    .         .         .    .  .    .    .      fprintf(stderr, "usage: %s data.bin [-T threshold] [-r reps] [-t threads] [-o masks.bin]\n", prog);
+          .    .    .         .         .    .  .    .    .  }
+          .    .    .         .         .    .  .    .    .  
+          .    .    .         .         .    .  .    .    .  /* ---------- data ---------- */
+          .    .    .         .         .    .  .    .    .  typedef struct {
+          .    .    .         .         .    .  .    .    .      int w, h, M, K;
+          .    .    .         .         .    .  .    .    .      uint8_t *buf;     /* whole file payload */
+          .    .    .         .         .    .  .    .    .      uint8_t *train;   /* M frames */
+          .    .    .         .         .    .  .    .    .      uint8_t *test;    /* K frames */
+          .    .    .         .         .    .  .    .    .  } Data;
+          .    .    .         .         .    .  .    .    .  
+          5    0    0         1         0    0  2    0    0  static inline int load_data(const char *path, Data *d) {
+          2    1    1         0         0    0  1    0    0      FILE *f = fopen(path, "rb");
+          2    0    0         0         0    0  0    0    0      if (!f) { fprintf(stderr, "cannot open %s\n", path); return 1; }
+          .    .    .         .         .    .  .    .    .      int32_t hdr[4];
+          2    1    1         0         0    0  0    0    0      if (fread(hdr, sizeof(int32_t), 4, f) != 4) { fclose(f); return 2; }
+          2    0    0         1         0    0  1    0    0      d->w = hdr[0]; d->h = hdr[1]; d->M = hdr[2]; d->K = hdr[3];
+          5    0    0         0         0    0  0    0    0      size_t n = (size_t)d->w * d->h;
+          4    0    0         2         0    0  0    0    0      size_t total = n * ((size_t)d->M + (size_t)d->K);
+          4    1    1         0         0    0  2    0    0      d->buf = (uint8_t *)malloc(total);
+          2    0    0         0         0    0  0    0    0      if (!d->buf) { fclose(f); fprintf(stderr, "out of memory\n"); return 3; }
+          3    0    0         0         0    0  0    0    0      if (fread(d->buf, 1, total, f) != total) { fclose(f); fprintf(stderr, "short read\n"); return 4; }
+          1    0    0         0         0    0  1    0    0      fclose(f);
+          4    1    1         1         0    0  1    0    0      d->train = d->buf;
+          3    0    0         1         0    0  0    0    0      d->test = d->buf + n * (size_t)d->M;
+          1    0    0         0         0    0  0    0    0      return 0;
+          9    0    0         7         0    0  0    0    0  }
+          .    .    .         .         .    .  .    .    .  
+          .    .    .         .         .    .  .    .    .  /* mask file: int32 w, h, K then K*w*h bytes */
+          .    .    .         .         .    .  .    .    .  static inline int write_masks(const char *path, int w, int h, int K, const uint8_t *mask) {
+          .    .    .         .         .    .  .    .    .      FILE *f = fopen(path, "wb");
+          .    .    .         .         .    .  .    .    .      if (!f) { fprintf(stderr, "cannot write %s\n", path); return 1; }
+          .    .    .         .         .    .  .    .    .      int32_t hdr[3] = { w, h, K };
+          .    .    .         .         .    .  .    .    .      fwrite(hdr, sizeof(int32_t), 3, f);
+          .    .    .         .         .    .  .    .    .      fwrite(mask, 1, (size_t)w * h * K, f);
+          .    .    .         .         .    .  .    .    .      fclose(f);
+          .    .    .         .         .    .  .    .    .      return 0;
+          .    .    .         .         .    .  .    .    .  }
+          .    .    .         .         .    .  .    .    .  
+          1    0    0         0         0    0  0    0    0  static inline long long count_fg(const uint8_t *mask, size_t len) {
+          2    0    0         1         1    0  0    0    0      long long c = 0;
+130,560,023    4    4 3,840,000 1,920,001    0  0    0    0      for (size_t i = 0; i < len; i++) c += (mask[i] == 255);
+          .    .    .         .         .    .  .    .    .      return c;
+          .    .    .         .         .    .  .    .    .  }
+          .    .    .         .         .    .  .    .    .  
+          .    .    .         .         .    .  .    .    .  /* ---------- statistics + reporting ---------- */
+         45    0    0         5         0    0 20    0    0  static inline void mean_std(const double *v, int n, double *m, double *s) {
+         10    0    0         0         0    0  0    0    0      double a = 0.0;
+         65    3    3         5         0    0  0    0    0      for (int i = 0; i < n; i++) a += v[i];
+         15    0    0         0         0    0  0    0    0      a /= n;
+         10    0    0         0         0    0  0    0    0      double q = 0.0;
+         55    3    3         5         0    0  0    0    0      for (int i = 0; i < n; i++) q += (v[i] - a) * (v[i] - a);
+          5    0    0         0         0    0  5    0    0      *m = a;
+         20    0    0         0         0    0  5    0    0      *s = (n > 1) ? sqrt(q / (n - 1)) : 0.0;
+         25    0    0        20         0    0  0    0    0  }
+          .    .    .         .         .    .  .    .    .  
+          .    .    .         .         .    .  .    .    .  /*
+          .    .    .         .         .    .  .    .    .   * Prints ONE csv line on stdout (parsed by tools/run_benchmarks.py):
+          .    .    .         .         .    .  .    .    .   * impl,workers,w,h,M,K,T,reps,bg_mean,bg_std,thr_mean,thr_std,
+          .    .    .         .         .    .  .    .    .   * comp_mean,comp_std,comm_mean,total_mean,total_std,fg_pixels
+          .    .    .         .         .    .  .    .    .   *   comp  = background estimation + thresholding (pure computation)
+          .    .    .         .         .    .  .    .    .   *   comm  = MPI scatter/gather time (0 for non-MPI versions)
+          .    .    .         .         .    .  .    .    .   *   total = comp + comm
+          .    .    .         .         .    .  .    .    .   * and a human readable summary on stderr. All times in seconds.
+          .    .    .         .         .    .  .    .    .   */
+         28    2    2         6         1    0 16    4    0  static inline void report(const char *impl, int workers, int w, int h, int M, int K,
+          .    .    .         .         .    .  .    .    .                            int T, int reps, const double *bg, const double *thr,
+          .    .    .         .         .    .  .    .    .                            const double *comm, long long fg) {
+          4    1    1         0         0    0  1    1    0      double *comp = (double *)malloc(sizeof(double) * reps);
+          3    0    0         0         0    0  1    0    0      double *tot = (double *)malloc(sizeof(double) * reps);
+         19    4    4         4         1    0  2    0    0      for (int i = 0; i < reps; i++) { comp[i] = bg[i] + thr[i]; tot[i] = comp[i] + comm[i]; }
+          .    .    .         .         .    .  .    .    .      double bgm, bgs, thm, ths, cpm, cps, cmm, cms, tom, tos;
+          5    0    0         0         0    0  1    0    0      mean_std(bg, reps, &bgm, &bgs);
+          5    0    0         0         0    0  1    0    0      mean_std(thr, reps, &thm, &ths);
+          5    0    0         0         0    0  1    0    0      mean_std(comp, reps, &cpm, &cps);
+          5    1    1         0         0    0  1    0    0      mean_std(comm, reps, &cmm, &cms);
+          5    0    0         0         0    0  1    0    0      mean_std(tot, reps, &tom, &tos);
+          9    0    0         9         0    0  0    0    0      printf("%s,%d,%d,%d,%d,%d,%d,%d,%.9f,%.9f,%.9f,%.9f,%.9f,%.9f,%.9f,%.9f,%.9f,%lld\n",
+          .    .    .         .         .    .  .    .    .             impl, workers, w, h, M, K, T, reps, bgm, bgs, thm, ths, cpm, cps, cmm, tom, tos, fg);
+          .    .    .         .         .    .  .    .    .      fprintf(stderr,
+          .    .    .         .         .    .  .    .    .              "[%s] workers=%d  %dx%d  M=%d K=%d T=%d  reps=%d\n"
+          .    .    .         .         .    .  .    .    .              "  background : %.6f s (+-%.6f)\n"
+          .    .    .         .         .    .  .    .    .              "  threshold  : %.6f s (+-%.6f)\n"
+          .    .    .         .         .    .  .    .    .              "  compute    : %.6f s (+-%.6f)\n"
+          .    .    .         .         .    .  .    .    .              "  comm       : %.6f s\n"
+          .    .    .         .         .    .  .    .    .              "  total      : %.6f s (+-%.6f)\n"
+          .    .    .         .         .    .  .    .    .              "  foreground pixels (all test frames): %lld\n",
+          .    .    .         .         .    .  .    .    .              impl, workers, w, h, M, K, T, reps, bgm, bgs, thm, ths, cpm, cps, cmm, tom, tos, fg);
+          8    0    0         2         0    0  1    0    0      free(comp); free(tot);
+          9    0    0         7         0    0  0    0    0  }
+          .    .    .         .         .    .  .    .    .  
+          .    .    .         .         .    .  .    .    .  #endif /* COMMON_H */
+
+--------------------------------------------------------------------------------
+-- Annotated source file: /root/w/proj/results/profiling/../../src/sequential.c
+--------------------------------------------------------------------------------
+Ir_________ I1mr ILmr Dr_________ D1mr_______ DLmr_____ Dw_______ D1mw_____ DLmw_____ 
+
+-- line 13 ----------------------------------------
+          .    .    .           .           .         .         .         .         .  #define IMPL_NAME "sequential"
+          .    .    .           .           .         .         .         .         .  #endif
+          .    .    .           .           .         .         .         .         .  
+          .    .    .           .           .         .         .         .         .  /* Stage 1: per-pixel sum over the M training frames (integer, exact). */
+          .    .    .           .           .         .         .         .         .  #ifndef INTERCHANGE
+          .    .    .           .           .         .         .         .         .  /* Original loop order: pixel loop outside, frame loop inside.
+          .    .    .           .           .         .         .         .         .   * The inner loop walks memory with stride n (one frame apart). */
+          .    .    .           .           .         .         .         .         .  static void estimate_background(const uint8_t *__restrict train, int M, int n,
+          2    1    1           0           0         0         0         0         0                                  uint32_t *__restrict sum) {
+  7,372,808    0    0           2           2         0         0         0         0      for (int i = 0; i < n; i++) {
+  2,457,600    0    0           0           0         0         0         0         0          uint32_t s = 0;
+742,195,208    1    1 122,880,000 122,879,936   959,937         0         0         0          for (int j = 0; j < M; j++) s += train[(size_t)j * n + i];
+  2,457,600    0    0           0           0         0 2,457,600   189,600    76,800          sum[i] = s;
+          .    .    .           .           .         .         .         .         .      }
+          .    .    .           .           .         .         .         .         .  }
+          .    .    .           .           .         .         .         .         .  #else
+          .    .    .           .           .         .         .         .         .  /* Interchanged loop order (-DINTERCHANGE): frame loop outside, pixel loop
+          .    .    .           .           .         .         .         .         .   * inside. The inner loop is now unit-stride, so it vectorizes, and every
+          .    .    .           .           .         .         .         .         .   * iteration still writes a different sum[i], so it stays parallel. */
+          .    .    .           .           .         .         .         .         .  static void estimate_background(const uint8_t *__restrict train, int M, int n,
+          .    .    .           .           .         .         .         .         .                                  uint32_t *__restrict sum) {
+-- line 33 ----------------------------------------
+-- line 37 ----------------------------------------
+          .    .    .           .           .         .         .         .         .          for (int i = 0; i < n; i++) sum[i] += row[i];
+          .    .    .           .           .         .         .         .         .      }
+          .    .    .           .           .         .         .         .         .  }
+          .    .    .           .           .         .         .         .         .  #endif
+          .    .    .           .           .         .         .         .         .  
+          .    .    .           .           .         .         .         .         .  /* Stage 2: foreground classification of the K test frames. */
+          .    .    .           .           .         .         .         .         .  static void classify(const uint8_t *__restrict test, int K, int n,
+          .    .    .           .           .         .         .         .         .                       const uint32_t *__restrict sum, int M, int T,
+         22    1    1           2           0         0        14         2         0                       uint8_t *__restrict mask) {
+          2    0    0           0           0         0         0         0         0      const int32_t thr = (int32_t)T * M;
+      1,614    3    3         800           0         0         2         0         0      for (int k = 0; k < K; k++) {
+         36    1    1           2           2         0         4         0         0          const uint8_t *cur = test + (size_t)k * n;
+          .    .    .           .           .         .         .         .         .          uint8_t *out = mask + (size_t)k * n;
+ 23,041,004    1    1         202         200         0         0         0         0          for (int i = 0; i < n; i++) {
+138,240,000    1    1  46,080,000  11,520,000 1,919,999         0         0         0              int32_t d = (int32_t)cur[i] * M - (int32_t)sum[i];
+115,200,000    2    2  30,720,000   7,680,200         0         0         0         0              if (d < 0) d = -d;
+145,920,008    1    1           4           0         0 7,680,002 3,840,002 1,920,000              out[i] = (d > thr) ? 255 : 0;
+          .    .    .           .           .         .         .         .         .          }
+          .    .    .           .           .         .         .         .         .      }
+         16    0    0          14           4         0         0         0         0  }
+          .    .    .           .           .         .         .         .         .  
+         12    1    1           1           0         0         7         1         0  int main(int argc, char **argv) {
+         12    1    1           4           0         0         4         2         0      Opts o = parse_args(argc, argv);
+          2    0    0           0           0         0         0         0         0      if (!o.data) { usage(argv[0]); return 1; }
+          .    .    .           .           .         .         .         .         .  
+          .    .    .           .           .         .         .         .         .      Data d;
+          2    0    0           0           0         0         2         0         0      double t0 = now_s();
+          6    1    1           0           0         0         2         0         0      if (load_data(o.data, &d)) return 1;
+          2    1    1           1           0         0         1         0         0      fprintf(stderr, "[%s] loaded %s in %.3f s\n", IMPL_NAME, o.data, now_s() - t0);
+          .    .    .           .           .         .         .         .         .  
+          5    1    1           2           0         0         2         0         0      int n = d.w * d.h;
+          4    0    0           0           0         0         1         0         0      uint32_t *sum = (uint32_t *)malloc(sizeof(uint32_t) * (size_t)n);
+          7    0    0           1           0         0         3         0         0      uint8_t *mask = (uint8_t *)malloc((size_t)d.K * n);
+          5    1    1           1           0         0         2         0         0      double *bg = (double *)malloc(sizeof(double) * o.reps);
+          3    0    0           0           0         0         2         0         0      double *th = (double *)malloc(sizeof(double) * o.reps);
+          4    1    1           0           0         0         2         0         0      double *cm = (double *)calloc(o.reps, sizeof(double));
+          .    .    .           .           .         .         .         .         .  
+          8    0    0           0           0         0         0         0         0      for (int r = -1; r < o.reps; r++) {            /* r = -1 is the warm-up run */
+          4    0    0           0           0         0         4         0         0          double a = now_s();
+         12    1    1           3           1         0         3         0         0          estimate_background(d.train, d.M, n, sum);
+          6    0    0           0           0         0         4         2         0          double b = now_s();
+         22    0    0           7           0         0         5         0         0          classify(d.test, d.K, n, sum, d.M, o.T, mask);
+          2    1    1           0           0         0         2         0         0          double c = now_s();
+         15    0    0           8           1         0         2         1         0          if (r >= 0) { bg[r] = b - a; th[r] = c - b; }
+          .    .    .           .           .         .         .         .         .      }
+          .    .    .           .           .         .         .         .         .  
+          4    1    1           2           1         0         1         0         0      long long fg = count_fg(mask, (size_t)d.K * n);
+          2    0    0           1           1         0         0         0         0      if (o.out) write_masks(o.out, d.w, d.h, d.K, mask);
+         12    1    1           8           1         0         5         0         0      report(IMPL_NAME, 1, d.w, d.h, d.M, d.K, o.T, o.reps, bg, th, cm, fg);
+          2    0    0           0           0         0         0         0         0      return 0;
+         12    0    0          10           2         0         0         0         0  }
+
+--------------------------------------------------------------------------------
+-- Annotation summary
+--------------------------------------------------------------------------------
+Ir___________ I1mr_ ILmr_ Dr_________ D1mr_______ DLmr_____ Dw________ D1mw_____ DLmw_____ 
+
+1,307,446,741    55    55 203,521,227 144,000,364 2,879,937 10,137,771 4,029,620 1,996,800    annotated: files known & above threshold & readable, line numbers known
+            0     0     0           0           0         0          0         0         0    annotated: files known & above threshold & readable, line numbers unknown
+            0     0     0           0           0         0          0         0         0  unannotated: files known & above threshold & two or more non-identical
+            0     0     0           0           0         0          0         0         0  unannotated: files known & above threshold & unreadable 
+      330,594 1,645 1,633      71,654       1,781     1,440     21,248       554       474  unannotated: files known & below threshold
+          578    35    34         245          18         0         18         1         1  unannotated: files unknown
+

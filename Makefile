@@ -1,71 +1,94 @@
-
 # Makefile - Linux / WSL2 / MSYS2 (GCC). Run from the project root.
 #
-# Build commands:
-#   make all          Build sequential, auto_vec, auto_par, openmp, mpi, prepare_data
-#   make ispc         Optional ISPC build (requires the ispc compiler)
-#   make prepare_data Build the dataset preparation tool
-#   make profile      Build gprof-instrumented sequential executable
-#   make clean        Remove generated binaries and build files
+#   make all        sequential, auto_vec, auto_par, openmp, mpi, ispc, ispc_omp, tools
+#   make ablation   extra builds used in the paper's ablation study
+#   make data       build the binary datasets from the CDnet frames
+#   make profile    gprof-instrumented sequential build
+#   make bench      build everything and run the full benchmark (scripts/run_all.sh)
+#   make clean
 #
-# Configuration:
-#   PAR_THREADS       Thread counts for compiler auto-parallelization
+# ARCH is applied to every C build and ISPC uses --target=host, so all versions
+# use the same instruction set (on our machine: AVX-512). Set ARCH= (empty) for
+# a portable SSE2 build.
 
 CC      ?= gcc
 MPICC   ?= mpicc
-OPT     := -O3 -Wall -std=gnu99
-PAR_THREADS ?= 2 4 8
+ISPC    ?= ispc
+ARCH    ?= -march=native
+OPT     := -O3 -Wall -std=gnu99 -Iinclude $(ARCH)
+PAR_THREADS ?= 2 4
 
-# Default build
-all: dirs sequential auto_vec auto_par openmp mpi prepare_data
+all: dirs sequential auto_vec auto_par openmp mpi ispc ispc_omp tools
 
-# Create required output directories
 dirs:
-	mkdir -p bin build results/masks results/figures data
+	mkdir -p bin build data results/figures results/profiling
 
-# Scalar baseline: compiler auto-vectorization disabled
+# Scalar baseline: same flags, but compiler auto-vectorization disabled
 sequential: dirs
 	$(CC) $(OPT) -fno-tree-vectorize src/sequential.c -o bin/sequential -lm
 
-# Same source, compiler auto-vectorization enabled
+# Same source, auto-vectorization enabled (vectorization report kept as evidence)
 auto_vec: dirs
-	$(CC) $(OPT) -DIMPL_NAME='"auto_vec"' -fopt-info-vec src/sequential.c -o bin/auto_vec -lm 2> build/auto_vec.vec.txt
+	$(CC) $(OPT) -DIMPL_NAME='"auto_vec"' -fopt-info-vec-all src/sequential.c \
+	    -o bin/auto_vec -lm 2> build/auto_vec.vec.txt
 
-# Compiler auto-parallelization: one executable per thread count
+# GCC automatic parallelization: no pragmas in the source, one binary per N
 auto_par: dirs
 	@for N in $(PAR_THREADS); do \
-	  echo "Building auto_parallel_$$N"; \
+	  echo "auto_parallel_$$N"; \
 	  $(CC) $(OPT) -fopenmp -ftree-parallelize-loops=$$N -DNTHREADS=$$N \
-	     -fopt-info-vec -fdump-tree-parloops-details \
+	     -fopt-info-vec -fdump-tree-parloops-details -dumpbase build/auto_parallel_$$N \
 	     src/auto_parallel.c -o bin/auto_parallel_$$N -lm 2> build/auto_parallel_$$N.vec.txt; \
-	  mv -f bin/auto_parallel_$$N-*.parloops2 build/auto_parallel_$$N.parloops2.txt 2>/dev/null || true; \
 	done
-	@echo "--- Loops the compiler parallelized / rejected ---"
-	@grep -h -E "SUCCESS|FAILED" build/auto_parallel_*.parloops2.txt | sort | uniq -c || true
+	@echo "--- parloops verdicts ---"
+	@grep -h -E "SUCCESS|FAILED" build/auto_parallel_*parloops* | sort | uniq -c || true
 
-# OpenMP implementation
 openmp: dirs
 	$(CC) $(OPT) -fopenmp src/openmp.c -o bin/openmp -lm
 
-# MPI implementation
 mpi: dirs
 	$(MPICC) $(OPT) src/mpi.c -o bin/mpi -lm
 
-# ISPC implementation (optional)
-ispc: dirs
-	ispc -O3 --target=host src/ispc_kernel.ispc -o build/ispc_kernel.o -h build/ispc_kernel_ispc.h
-	$(CC) $(OPT) -Ibuild src/ispc_main.c build/ispc_kernel.o -o bin/ispc_bin -lm
+build/ispc_kernel.o: src/ispc_kernel.ispc | dirs
+	$(ISPC) -O3 --target=host src/ispc_kernel.ispc -o build/ispc_kernel.o -h build/ispc_kernel_ispc.h
 
-# Dataset preparation tool using the image I/O wrapper
-prepare_data: dirs
-	$(CC) $(OPT) -Iinclude tools/prepare_data.c src/image_io.c -o bin/prepare_data -lm
+ispc: build/ispc_kernel.o
+	$(CC) $(OPT) -Ibuild src/ispc_main.c build/ispc_kernel.o -o bin/ispc -lm
 
-# gprof-instrumented sequential build
-# Run the executable, then generate the report using:
-# gprof bin/sequential_pg gmon.out > results/gprof_sequential.txt
+ispc_omp: build/ispc_kernel.o
+	$(CC) $(OPT) -fopenmp -DUSE_OMP -Ibuild src/ispc_main.c build/ispc_kernel.o -o bin/ispc_omp -lm
+
+tools: dirs
+	$(CC) $(OPT) tools/prepare_data.c src/image_io.c -o bin/prepare_data -lm
+	$(CC) $(OPT) tools/compare_masks.c -o bin/compare_masks
+	$(CC) $(OPT) tools/run_benchmarks.c -o bin/run_benchmarks
+
+# Ablation builds: loop interchange (-DINTERCHANGE) and portable SSE2 code
+ablation: dirs
+	$(CC) $(OPT) -fno-tree-vectorize -DINTERCHANGE src/sequential.c -o bin/sequential_ic -lm
+	$(CC) $(OPT) -DIMPL_NAME='"auto_vec_ic"' -DINTERCHANGE src/sequential.c -o bin/auto_vec_ic -lm
+	$(CC) $(OPT) -fopenmp -ftree-parallelize-loops=4 -DNTHREADS=4 -DINTERCHANGE \
+	    src/auto_parallel.c -o bin/auto_parallel_4_ic -lm
+	$(CC) -O3 -Wall -std=gnu99 -Iinclude -DIMPL_NAME='"auto_vec_sse2"' src/sequential.c -o bin/auto_vec_sse2 -lm
+	$(CC) -O3 -Wall -std=gnu99 -Iinclude -fno-tree-vectorize src/sequential.c -o bin/sequential_sse2 -lm
+
+# Datasets (frames from datasets/baseline/<scene>/input)
+data: tools
+	bin/prepare_data datasets/baseline/highway     data/highway_x1.bin 100 1000 1
+	bin/prepare_data datasets/baseline/highway     data/highway_x4.bin  50  100 4
+	bin/prepare_data datasets/baseline/highway     data/highway_s1.bin  50  100 1
+	bin/prepare_data datasets/baseline/highway     data/highway_s2.bin  50  100 2
+	bin/prepare_data datasets/baseline/highway     data/highway_s4.bin  50  100 4
+	bin/prepare_data datasets/baseline/pedestrians data/pedestrians_x1.bin 100 800 1
+
+# gprof build: run it, then  gprof bin/sequential_pg gmon.out
 profile: dirs
-	$(CC) -O2 -pg -fno-inline -fno-tree-vectorize src/sequential.c -o bin/sequential_pg -lm
+	$(CC) -O2 -std=gnu99 -Iinclude -pg -fno-inline -fno-tree-vectorize src/sequential.c -o bin/sequential_pg -lm
 
-# Remove generated binaries and build files
+bench: all ablation data
+	sh scripts/run_all.sh
+
 clean:
 	rm -rf bin build gmon.out
+
+.PHONY: all dirs sequential auto_vec auto_par openmp mpi ispc ispc_omp tools ablation data profile bench clean

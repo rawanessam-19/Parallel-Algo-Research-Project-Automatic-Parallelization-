@@ -1,0 +1,64 @@
+ Percent |	Source code & Disassembly of sequential_prof for cpu-clock:u (4208 samples, percent: local period)
+------------------------------------------------------------------------------------------------------------------
+         :
+         :
+         :
+         : 3    Disassembly of section .text:
+         :
+         : 5    00000000000015f0 <estimate_background>:
+         : 6    /* Stage 1: per-pixel sum over the M training frames (integer, exact). */
+         : 7    #ifndef INTERCHANGE
+         : 8    /* Original loop order: pixel loop outside, frame loop inside.
+         : 9    * The inner loop walks memory with stride n (one frame apart). */
+         : 10   static void estimate_background(const uint8_t *__restrict train, int M, int n,
+         : 11   uint32_t *__restrict sum) {
+    0.00 :   15f0:   mov    %rdi,%r11
+         : 13   for (int i = 0; i < n; i++) {
+    0.00 :   15f3:   test   %edx,%edx
+    0.00 :   15f5:   jle    164f <estimate_background+0x5f>
+    0.00 :   15f7:   movslq %edx,%r9
+         : 17   uint32_t s = 0;
+         : 18   for (int j = 0; j < M; j++) s += train[(size_t)j * n + i];
+    0.00 :   15fa:   test   %esi,%esi
+    0.00 :   15fc:   jle    162f <estimate_background+0x3f>
+    0.00 :   15fe:   xor    %r10d,%r10d
+    0.00 :   1601:   nopl   0x0(%rax)
+    0.00 :   1608:   lea    (%r11,%r10,1),%rdx
+    0.00 :   160c:   xor    %eax,%eax
+         : 25   uint32_t s = 0;
+    0.00 :   160e:   xor    %edi,%edi
+         : 27   for (int j = 0; j < M; j++) s += train[(size_t)j * n + i];
+    0.00 :   1610:   movzbl (%rdx),%r8d
+   78.18 :   1614:   add    $0x1,%eax
+    0.33 :   1617:   add    %r9,%rdx
+    0.02 :   161a:   add    %r8d,%edi
+   20.87 :   161d:   cmp    %eax,%esi
+    0.24 :   161f:   jne    1610 <estimate_background+0x20>
+         : 34   sum[i] = s;
+    0.00 :   1621:   mov    %edi,(%rcx,%r10,4)
+         : 36   for (int i = 0; i < n; i++) {
+    0.36 :   1625:   add    $0x1,%r10
+    0.00 :   1629:   cmp    %r10,%r9
+    0.00 :   162c:   jne    1608 <estimate_background+0x18>
+    0.00 :   162e:   ret
+         : 41   for (int j = 0; j < M; j++) s += train[(size_t)j * n + i];
+    0.00 :   162f:   xor    %eax,%eax
+    0.00 :   1631:   test   $0x1,%r9b
+    0.00 :   1635:   jne    1650 <estimate_background+0x60>
+         : 45   sum[i] = s;
+    0.00 :   1637:   movl   $0x0,(%rcx,%rax,4)
+    0.00 :   163e:   movl   $0x0,0x4(%rcx,%rax,4)
+         : 48   for (int i = 0; i < n; i++) {
+    0.00 :   1646:   add    $0x2,%rax
+    0.00 :   164a:   cmp    %rax,%r9
+    0.00 :   164d:   jne    1637 <estimate_background+0x47>
+         : 52   }
+         : 53   }
+    0.00 :   164f:   ret
+         : 55   sum[i] = s;
+    0.00 :   1650:   movl   $0x0,(%rcx)
+         : 57   for (int i = 0; i < n; i++) {
+    0.00 :   1656:   mov    $0x1,%eax
+    0.00 :   165b:   cmp    $0x1,%r9
+    0.00 :   165f:   jne    1637 <estimate_background+0x47>
+    0.00 :   1661:   ret

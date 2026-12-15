@@ -1,0 +1,114 @@
+include/common.h:119:23: optimized: loop vectorized using 32 byte vectors
+include/common.h:119:23: optimized: loop vectorized using 16 byte vectors
+include/common.h:116:23: optimized: loop vectorized using 32 byte vectors
+include/common.h:114:20: note: vectorized 2 loops in function.
+include/common.h:121:20: missed: statement clobbers memory: iftmp.26_29 = sqrt (_16);
+include/common.h:122:1: note: ***** Analysis failed with vector mode V4DF
+include/common.h:122:1: note: ***** Skipping vector mode V32QI, which would repeat the analysis for V4DF
+include/common.h:138:23: optimized: loop vectorized using 32 byte vectors
+include/common.h:138:23: optimized: loop vectorized using 16 byte vectors
+include/common.h:109:26: optimized: loop vectorized using 32 byte vectors
+include/common.h:109:26: optimized: loop vectorized using 16 byte vectors
+src/sequential.c:74:24: missed: couldn't vectorize loop
+src/sequential.c:74:24: missed: not vectorized: loop nest containing two or more consecutive inner loops cannot be vectorized
+src/sequential.c:47:23: missed: couldn't vectorize loop
+src/sequential.c:51:37: missed: not vectorized: complicated access pattern.
+src/sequential.c:50:27: optimized: loop vectorized using 32 byte vectors
+src/sequential.c:50:27: optimized: loop vectorized using 16 byte vectors
+src/sequential.c:22:23: missed: couldn't vectorize loop
+src/sequential.c:22:23: missed: not vectorized: control flow in loop.
+src/sequential.c:24:27: missed: couldn't vectorize loop
+src/sequential.c:24:47: missed: not vectorized: relevant stmt not supported: _94 = (unsigned int) _93;
+include/common.h:56:25: missed: couldn't vectorize loop
+include/common.h:56:25: missed: not vectorized: control flow in loop.
+src/sequential.c:58:5: note: vectorized 3 loops in function.
+include/common.h:56:14: missed: statement clobbers memory: _139 = strcmp (_138, "-T");
+include/common.h:57:19: missed: statement clobbers memory: _147 = strcmp (_138, "-r");
+include/common.h:58:19: missed: statement clobbers memory: _155 = strcmp (_138, "-t");
+include/common.h:59:19: missed: statement clobbers memory: _163 = strcmp (_138, "-o");
+/usr/include/stdlib.h:483:16: missed: statement clobbers memory: strtol (_160, 0B, 10);
+/usr/include/stdlib.h:483:16: missed: statement clobbers memory: _153 = strtol (_152, 0B, 10);
+/usr/include/stdlib.h:483:16: missed: statement clobbers memory: _145 = strtol (_144, 0B, 10);
+include/common.h:38:5: missed: statement clobbers memory: clock_gettime (1, &ts);
+include/common.h:80:15: missed: statement clobbers memory: f_189 = fopen (o$data_86, "rb");
+/usr/include/x86_64-linux-gnu/bits/stdio2.h:212:12: missed: statement clobbers memory: _191 = __fread_alias (&hdr, 4, 4, f_189);
+include/common.h:87:25: missed: statement clobbers memory: _203 = malloc (total_202);
+/usr/include/x86_64-linux-gnu/bits/stdio2.h:212:12: missed: statement clobbers memory: _210 = __fread_alias (_203, 1, total_202, f_189);
+include/common.h:90:5: missed: statement clobbers memory: fclose (f_189);
+include/common.h:38:5: missed: statement clobbers memory: clock_gettime (1, &ts);
+/usr/include/x86_64-linux-gnu/bits/stdio2.h:79:10: missed: statement clobbers memory: __fprintf_chk (stderr.0_6, 2, "[%s] loaded %s in %.3f s\n", "auto_vec", o$data_86, _4);
+src/sequential.c:68:33: missed: statement clobbers memory: sum_42 = malloc (_10);
+src/sequential.c:69:32: missed: statement clobbers memory: mask_44 = malloc (_14);
+src/sequential.c:70:28: missed: statement clobbers memory: bg_46 = malloc (_17);
+src/sequential.c:71:28: missed: statement clobbers memory: th_48 = malloc (_17);
+src/sequential.c:72:28: missed: statement clobbers memory: cm_50 = calloc (_16, 8);
+include/common.h:38:5: missed: statement clobbers memory: clock_gettime (1, &ts);
+include/common.h:38:5: missed: statement clobbers memory: clock_gettime (1, &ts);
+include/common.h:38:5: missed: statement clobbers memory: clock_gettime (1, &ts);
+include/common.h:98:15: missed: statement clobbers memory: f_244 = fopen (o$out_133, "wb");
+include/common.h:101:5: missed: statement clobbers memory: fwrite (&hdr, 4, 3, f_244);
+include/common.h:102:5: missed: statement clobbers memory: fwrite (mask_44, 1, _14, f_244);
+include/common.h:103:5: missed: statement clobbers memory: fclose (f_244);
+/usr/include/x86_64-linux-gnu/bits/stdio2.h:79:10: missed: statement clobbers memory: __fprintf_chk (stderr.6_245, 2, "cannot write %s\n", o$out_133);
+include/common.h:136:30: missed: statement clobbers memory: comp_254 = malloc (_17);
+include/common.h:137:29: missed: statement clobbers memory: tot_255 = malloc (_17);
+include/common.h:140:5: missed: statement clobbers memory: mean_std (bg_46, _173, &bgm, &bgs);
+include/common.h:141:5: missed: statement clobbers memory: mean_std (th_48, _173, &thm, &ths);
+include/common.h:142:5: missed: statement clobbers memory: mean_std (comp_254, _173, &cpm, &cps);
+include/common.h:143:5: missed: statement clobbers memory: mean_std (cm_50, _173, &cmm, &cms);
+include/common.h:144:5: missed: statement clobbers memory: mean_std (tot_255, _173, &tom, &tos);
+/usr/include/x86_64-linux-gnu/bits/stdio2.h:86:10: missed: statement clobbers memory: __printf_chk (2, "%s,%d,%d,%d,%d,%d,%d,%d,%.9f,%.9f,%.9f,%.9f,%.9f,%.9f,%.9f,%.9f,%.9f,%lld\n", "auto_vec", 1, _192, _193, _194, _195, o$T_95, _173, bgm.15_278, bgs.14_277, thm.13_276, ths.12_275, cpm.11_274, cps.10_273, cmm.9_272, tom.8_271, tos.7_270, c_211);
+/usr/include/x86_64-linux-gnu/bits/stdio2.h:79:10: missed: statement clobbers memory: __fprintf_chk (stderr.25_279, 2, "[%s] workers=%d  %dx%d  M=%d K=%d T=%d  reps=%d\n  background : %.6f s (+-%.6f)\n  threshold  : %.6f s (+-%.6f)\n  compute    : %.6f s (+-%.6f)\n  comm       : %.6f s\n  total      : %.6f s (+-%.6f)\n  foreground pixels (all test frames): %lld\n", "auto_vec", 1, _192, _193, _194, _195, o$T_95, _173, bgm.15_278, bgs.14_277, thm.13_276, ths.12_275, cpm.11_274, cps.10_273, cmm.9_272, tom.8_271, tos.7_270, c_211);
+include/common.h:156:5: missed: statement clobbers memory: free (comp_254);
+include/common.h:156:17: missed: statement clobbers memory: free (tot_255);
+include/common.h:89:48: missed: statement clobbers memory: fclose (f_189);
+/usr/include/x86_64-linux-gnu/bits/stdio2.h:79:10: missed: statement clobbers memory: __builtin_fwrite ("short read\n", 1, 11, stderr.4_214);
+include/common.h:88:20: missed: statement clobbers memory: fclose (f_189);
+/usr/include/x86_64-linux-gnu/bits/stdio2.h:79:10: missed: statement clobbers memory: __builtin_fwrite ("out of memory\n", 1, 14, stderr.3_204);
+include/common.h:83:51: missed: statement clobbers memory: fclose (f_189);
+/usr/include/x86_64-linux-gnu/bits/stdio2.h:79:10: missed: statement clobbers memory: __fprintf_chk (stderr.2_190, 2, "cannot open %s\n", o$data_86);
+/usr/include/x86_64-linux-gnu/bits/stdio2.h:79:10: missed: statement clobbers memory: __fprintf_chk (stderr.1_61, 2, "usage: %s data.bin [-T threshold] [-r reps] [-t threads] [-o masks.bin]\n", _1);
+include/common.h:100:13: note: ***** Analysis succeeded with vector mode V4DI
+include/common.h:100:13: note: SLPing BB part
+include/common.h:100:13: note: Costing subgraph: 
+include/common.h:100:13: note: node 0x10313518 (max_nunits=2, refcnt=1) vector(2) int
+include/common.h:100:13: note: op template: hdr[0] = _192;
+include/common.h:100:13: note: 	stmt 0 hdr[0] = _192;
+include/common.h:100:13: note: 	stmt 1 hdr[1] = _193;
+include/common.h:100:13: note: 	children 0x10313598
+include/common.h:100:13: note: node 0x10313598 (max_nunits=2, refcnt=1) vector(2) int
+include/common.h:100:13: note: op template: _192 = hdr[0];
+include/common.h:100:13: note: 	stmt 0 _192 = hdr[0];
+include/common.h:100:13: note: 	stmt 1 _193 = hdr[1];
+include/common.h:100:13: note: Cost model analysis: 
+include/common.h:100:13: note: Cost model analysis for part in loop 0:
+  Vector cost: 40
+  Scalar cost: 56
+include/common.h:100:13: note: Basic block will be vectorized using SLP
+include/common.h:100:13: note: Vectorizing SLP tree:
+include/common.h:100:13: note: node 0x10313518 (max_nunits=2, refcnt=1) vector(2) int
+include/common.h:100:13: note: op template: hdr[0] = _192;
+include/common.h:100:13: note: 	stmt 0 hdr[0] = _192;
+include/common.h:100:13: note: 	stmt 1 hdr[1] = _193;
+include/common.h:100:13: note: 	children 0x10313598
+include/common.h:100:13: note: node 0x10313598 (max_nunits=2, refcnt=1) vector(2) int
+include/common.h:100:13: note: op template: _192 = hdr[0];
+include/common.h:100:13: note: 	stmt 0 _192 = hdr[0];
+include/common.h:100:13: note: 	stmt 1 _193 = hdr[1];
+include/common.h:100:13: note: ------>vectorizing SLP node starting from: _192 = hdr[0];
+include/common.h:100:13: note: transform load. ncopies = 1
+include/common.h:100:13: note: create vector_type-pointer variable to type: vector(2) int  vectorizing a pointer ref: hdr[0]
+include/common.h:100:13: note: created &hdr[0]
+include/common.h:100:13: note: add new stmt: vect__192.257_1087 = MEM <vector(2) int> [(int *)&hdr];
+include/common.h:100:13: note: extracting lane for live stmt _192 = hdr[0];
+include/common.h:100:13: note: extracting lane for live stmt _193 = hdr[1];
+include/common.h:100:13: note: ------>vectorizing SLP node starting from: hdr[0] = _192;
+include/common.h:100:13: note: vect_is_simple_use: operand hdr[0], type of def: internal
+include/common.h:100:13: note: vect_is_simple_use: operand hdr[1], type of def: internal
+include/common.h:100:13: note: transform store. ncopies = 1
+include/common.h:100:13: note: create vector_type-pointer variable to type: vector(2) int  vectorizing a pointer ref: hdr[0]
+include/common.h:100:13: note: created &hdr[0]
+include/common.h:100:13: note: add new stmt: MEM <vector(2) int> [(int *)&hdr] = vect__192.257_1087;
+include/common.h:100:13: note: vectorizing stmts using SLP.
+include/common.h:100:13: optimized: basic block part vectorized using 32 byte vectors
+include/common.h:100:13: note: ***** The result for vector mode V32QI would be the same

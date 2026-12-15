@@ -1,0 +1,3650 @@
+
+;; Function mean_std (mean_std, funcdef_no=60, decl_uid=8297, cgraph_uid=61, symbol_order=60) (executed once)
+
+Trying loop 2 as candidate
+loop 2 is innermost
+Estimating # of iterations of loop 2
+Analyzing # of iterations of loop 2
+  exit condition [1, + , 1](no_overflow) < n_23(D)
+  bounds on difference of bases: 0 ... 2147483646
+  result:
+    # of iterations (unsigned int) n_23(D) + 4294967295, bounded by 2147483646
+Statement (exit)if (n_23(D) > i_34)
+ is executed at most (unsigned int) n_23(D) + 4294967295 (bounded by 2147483646) + 1 times in loop 2.
+Induction variable (const double *) v_32(D) + 8 * iteration does not wrap in statement _8 = v_32(D) + _7;
+ in loop 2.
+Statement _8 = v_32(D) + _7;
+ is executed at most 2305843009213693950 (bounded by 2305843009213693950) + 1 times in loop 2.
+Induction variable (int) 1 + 1 * iteration does not wrap in statement i_34 = i_44 + 1;
+ in loop 2.
+Statement i_34 = i_44 + 1;
+ is executed at most 2147483646 (bounded by 2147483646) + 1 times in loop 2.
+Analyzing # of iterations of loop 2
+  exit condition [1, + , 1](no_overflow) < n_23(D)
+  bounds on difference of bases: 0 ... 2147483646
+  result:
+    # of iterations (unsigned int) n_23(D) + 4294967295, bounded by 2147483646
+include/common.h:114:20: note:  === vect_analyze_loop_form ===
+include/common.h:114:20: note:   === get_loop_niters ===
+Analyzing # of iterations of loop 2
+  exit condition [1, + , 1](no_overflow) < n_23(D)
+  bounds on difference of bases: 0 ... 2147483646
+  result:
+    # of iterations (unsigned int) n_23(D) + 4294967295, bounded by 2147483646
+include/common.h:114:20: note:  Symbolic number of iterations is (unsigned int) n_23(D)
+include/common.h:114:20: note: detected reduction: q_33 = _13 + q_42;
+phi is q_70 = PHI <q_33(6)>
+arg of phi to exit:   value q_33 used outside loop
+  checking if it is part of reduction pattern:
+  FAILED: it is not a part of reduction.
+Trying loop 1 as candidate
+loop 1 is innermost
+Estimating # of iterations of loop 1
+Analyzing # of iterations of loop 1
+  exit condition [1, + , 1](no_overflow) < n_23(D)
+  bounds on difference of bases: 0 ... 2147483646
+  result:
+    # of iterations (unsigned int) n_23(D) + 4294967295, bounded by 2147483646
+Statement (exit)if (n_23(D) > i_36)
+ is executed at most (unsigned int) n_23(D) + 4294967295 (bounded by 2147483646) + 1 times in loop 1.
+Induction variable (const double *) v_32(D) + 8 * iteration does not wrap in statement _3 = v_32(D) + _2;
+ in loop 1.
+Statement _3 = v_32(D) + _2;
+ is executed at most 2305843009213693950 (bounded by 2305843009213693950) + 1 times in loop 1.
+Induction variable (int) 1 + 1 * iteration does not wrap in statement i_36 = i_41 + 1;
+ in loop 1.
+Statement i_36 = i_41 + 1;
+ is executed at most 2147483646 (bounded by 2147483646) + 1 times in loop 1.
+Analyzing # of iterations of loop 1
+  exit condition [1, + , 1](no_overflow) < n_23(D)
+  bounds on difference of bases: 0 ... 2147483646
+  result:
+    # of iterations (unsigned int) n_23(D) + 4294967295, bounded by 2147483646
+include/common.h:114:20: note:  === vect_analyze_loop_form ===
+include/common.h:114:20: note:   === get_loop_niters ===
+Analyzing # of iterations of loop 1
+  exit condition [1, + , 1](no_overflow) < n_23(D)
+  bounds on difference of bases: 0 ... 2147483646
+  result:
+    # of iterations (unsigned int) n_23(D) + 4294967295, bounded by 2147483646
+include/common.h:114:20: note:  Symbolic number of iterations is (unsigned int) n_23(D)
+include/common.h:114:20: note: detected reduction: a_35 = _4 + a_39;
+phi is a_71 = PHI <a_35(3)>
+arg of phi to exit:   value a_35 used outside loop
+  checking if it is part of reduction pattern:
+  FAILED: it is not a part of reduction.
+void mean_std (const double * v, int n, double * m, double * s)
+{
+  int i;
+  int i;
+  double q;
+  double a;
+  long unsigned int _1;
+  long unsigned int _2;
+  const double * _3;
+  double _4;
+  long unsigned int _6;
+  long unsigned int _7;
+  const double * _8;
+  double _9;
+  double _10;
+  double _13;
+  int _14;
+  double _15;
+  double _16;
+  double iftmp.25_21;
+  double iftmp.25_29;
+  double _72;
+
+  <bb 2> [local count: 118111600]:
+  _72 = (double) n_23(D);
+  if (n_23(D) > 0)
+    goto <bb 10>; [89.00%]
+  else
+    goto <bb 4>; [11.00%]
+
+  <bb 10> [local count: 105119324]:
+
+  <bb 3> [local count: 955630225]:
+  # a_39 = PHI <a_35(12), 0.0(10)>
+  # i_41 = PHI <i_36(12), 0(10)>
+  _1 = (long unsigned int) i_41;
+  _2 = _1 * 8;
+  _3 = v_32(D) + _2;
+  _4 = *_3;
+  a_35 = _4 + a_39;
+  i_36 = i_41 + 1;
+  if (n_23(D) > i_36)
+    goto <bb 12>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 12> [local count: 850510901]:
+  goto <bb 3>; [100.00%]
+
+  <bb 4> [local count: 12992276]:
+  a_18 = 0.0 / _72;
+  *m_26(D) = a_18;
+  goto <bb 14>; [100.00%]
+
+  <bb 5> [local count: 105119324]:
+  # a_71 = PHI <a_35(3)>
+  a_24 = a_71 / _72;
+
+  <bb 6> [local count: 955630225]:
+  # q_42 = PHI <q_33(11), 0.0(5)>
+  # i_44 = PHI <i_34(11), 0(5)>
+  _6 = (long unsigned int) i_44;
+  _7 = _6 * 8;
+  _8 = v_32(D) + _7;
+  _9 = *_8;
+  _10 = _9 - a_24;
+  _13 = _10 * _10;
+  q_33 = _13 + q_42;
+  i_34 = i_44 + 1;
+  if (n_23(D) > i_34)
+    goto <bb 11>; [89.00%]
+  else
+    goto <bb 7>; [11.00%]
+
+  <bb 11> [local count: 850510901]:
+  goto <bb 6>; [100.00%]
+
+  <bb 7> [local count: 101968609]:
+  # q_70 = PHI <q_33(6)>
+  *m_26(D) = a_24;
+  if (n_23(D) > 1)
+    goto <bb 8>; [48.08%]
+  else
+    goto <bb 14>; [51.92%]
+
+  <bb 14> [local count: 52939089]:
+  goto <bb 9>; [100.00%]
+
+  <bb 8> [local count: 48992692]:
+  _14 = n_23(D) + -1;
+  _15 = (double) _14;
+  _16 = q_70 / _15;
+  iftmp.25_29 = sqrt (_16);
+
+  <bb 9> [local count: 118111600]:
+  # iftmp.25_21 = PHI <iftmp.25_29(8), 0.0(14)>
+  *s_30(D) = iftmp.25_21;
+  return;
+
+}
+
+
+
+;; Function main (main, funcdef_no=64, decl_uid=8375, cgraph_uid=65, symbol_order=64) (executed once)
+
+Trying loop 8 as candidate
+loop 8 is innermost
+Estimating # of iterations of loop 8
+Analyzing # of iterations of loop 8
+  exit condition [1, + , 1](no_overflow) < _177
+  bounds on difference of bases: 0 ... 2147483646
+  result:
+    # of iterations (unsigned int) _177 + 4294967295, bounded by 2147483646
+Statement (exit)if (_177 > i_250)
+ is executed at most (unsigned int) _177 + 4294967295 (bounded by 2147483646) + 1 times in loop 8.
+Induction variable (double *) bg_45 + 8 * iteration does not wrap in statement _240 = bg_45 + _239;
+ in loop 8.
+Statement _240 = bg_45 + _239;
+ is executed at most 2305843009213693950 (bounded by 2305843009213693950) + 1 times in loop 8.
+Induction variable (double *) th_47 + 8 * iteration does not wrap in statement _242 = th_47 + _239;
+ in loop 8.
+Statement _242 = th_47 + _239;
+ is executed at most 2305843009213693950 (bounded by 2305843009213693950) + 1 times in loop 8.
+Induction variable (double *) comp_235 + 8 * iteration does not wrap in statement _244 = comp_235 + _239;
+ in loop 8.
+Statement _244 = comp_235 + _239;
+ is executed at most 2305843009213693950 (bounded by 2305843009213693950) + 1 times in loop 8.
+Induction variable (double *) cm_49 + 8 * iteration does not wrap in statement _246 = cm_49 + _239;
+ in loop 8.
+Statement _246 = cm_49 + _239;
+ is executed at most 2305843009213693950 (bounded by 2305843009213693950) + 1 times in loop 8.
+Induction variable (double *) tot_236 + 8 * iteration does not wrap in statement _248 = tot_236 + _239;
+ in loop 8.
+Statement _248 = tot_236 + _239;
+ is executed at most 2305843009213693950 (bounded by 2305843009213693950) + 1 times in loop 8.
+Induction variable (int) 1 + 1 * iteration does not wrap in statement i_250 = i_37 + 1;
+ in loop 8.
+Statement i_250 = i_37 + 1;
+ is executed at most 2147483646 (bounded by 2147483646) + 1 times in loop 8.
+Analyzing # of iterations of loop 8
+  exit condition [1, + , 1](no_overflow) < _177
+  bounds on difference of bases: 0 ... 2147483646
+  result:
+    # of iterations (unsigned int) _177 + 4294967295, bounded by 2147483646
+src/auto_parallel.c:59:5: note:  === vect_analyze_loop_form ===
+src/auto_parallel.c:59:5: note:   === get_loop_niters ===
+Analyzing # of iterations of loop 8
+  exit condition [1, + , 1](no_overflow) < _177
+  bounds on difference of bases: 0 ... 2147483646
+  result:
+    # of iterations (unsigned int) _177 + 4294967295, bounded by 2147483646
+src/auto_parallel.c:59:5: note:  Symbolic number of iterations is (unsigned int) _177
+Considering loop 8
+loop is innermost
+Creating dr for *_240
+analyze_innermost: success.
+	base_address: bg_45
+	offset from base address: 0
+	constant offset from base address: 0
+	step: 8
+	base alignment: 8
+	base misalignment: 0
+	offset alignment: 512
+	step alignment: 8
+	base_object: MEM[(const double *)bg_45]
+	Access function 0: {0B, +, 8}_8
+Creating dr for *_242
+analyze_innermost: success.
+	base_address: th_47
+	offset from base address: 0
+	constant offset from base address: 0
+	step: 8
+	base alignment: 8
+	base misalignment: 0
+	offset alignment: 512
+	step alignment: 8
+	base_object: MEM[(const double *)th_47]
+	Access function 0: {0B, +, 8}_8
+Creating dr for *_244
+analyze_innermost: success.
+	base_address: comp_235
+	offset from base address: 0
+	constant offset from base address: 0
+	step: 8
+	base alignment: 8
+	base misalignment: 0
+	offset alignment: 512
+	step alignment: 8
+	base_object: *comp_235
+	Access function 0: {0B, +, 8}_8
+Creating dr for *_246
+analyze_innermost: success.
+	base_address: cm_49
+	offset from base address: 0
+	constant offset from base address: 0
+	step: 8
+	base alignment: 8
+	base misalignment: 0
+	offset alignment: 512
+	step alignment: 8
+	base_object: MEM[(const double *)cm_49]
+	Access function 0: {0B, +, 8}_8
+Creating dr for *_248
+analyze_innermost: success.
+	base_address: tot_236
+	offset from base address: 0
+	constant offset from base address: 0
+	step: 8
+	base alignment: 8
+	base misalignment: 0
+	offset alignment: 512
+	step alignment: 8
+	base_object: *tot_236
+	Access function 0: {0B, +, 8}_8
+(compute_affine_dependence
+  ref_a: *_240, stmt_a: _241 = *_240;
+  ref_b: *_242, stmt_b: _243 = *_242;
+) -> no dependence
+(compute_affine_dependence
+  ref_a: *_240, stmt_a: _241 = *_240;
+  ref_b: *_244, stmt_b: *_244 = _245;
+) -> no dependence
+(compute_affine_dependence
+  ref_a: *_240, stmt_a: _241 = *_240;
+  ref_b: *_246, stmt_b: _247 = *_246;
+) -> no dependence
+(compute_affine_dependence
+  ref_a: *_240, stmt_a: _241 = *_240;
+  ref_b: *_248, stmt_b: *_248 = _249;
+) -> no dependence
+(compute_affine_dependence
+  ref_a: *_242, stmt_a: _243 = *_242;
+  ref_b: *_244, stmt_b: *_244 = _245;
+) -> no dependence
+(compute_affine_dependence
+  ref_a: *_242, stmt_a: _243 = *_242;
+  ref_b: *_246, stmt_b: _247 = *_246;
+) -> no dependence
+(compute_affine_dependence
+  ref_a: *_242, stmt_a: _243 = *_242;
+  ref_b: *_248, stmt_b: *_248 = _249;
+) -> no dependence
+(compute_affine_dependence
+  ref_a: *_244, stmt_a: *_244 = _245;
+  ref_b: *_246, stmt_b: _247 = *_246;
+) -> no dependence
+(compute_affine_dependence
+  ref_a: *_244, stmt_a: *_244 = _245;
+  ref_b: *_248, stmt_b: *_248 = _249;
+) -> no dependence
+(compute_affine_dependence
+  ref_a: *_246, stmt_a: _247 = *_246;
+  ref_b: *_248, stmt_b: *_248 = _249;
+) -> no dependence
+(compute_affine_dependence
+  ref_a: *_240, stmt_a: _241 = *_240;
+  ref_b: *_240, stmt_b: _241 = *_240;
+(analyze_overlapping_iterations 
+  (chrec_a = {0B, +, 8}_8)
+  (chrec_b = {0B, +, 8}_8)
+  (overlap_iterations_a = [0])
+  (overlap_iterations_b = [0]))
+)
+(compute_affine_dependence
+  ref_a: *_242, stmt_a: _243 = *_242;
+  ref_b: *_242, stmt_b: _243 = *_242;
+(analyze_overlapping_iterations 
+  (chrec_a = {0B, +, 8}_8)
+  (chrec_b = {0B, +, 8}_8)
+  (overlap_iterations_a = [0])
+  (overlap_iterations_b = [0]))
+)
+(compute_affine_dependence
+  ref_a: *_244, stmt_a: *_244 = _245;
+  ref_b: *_244, stmt_b: *_244 = _245;
+(analyze_overlapping_iterations 
+  (chrec_a = {0B, +, 8}_8)
+  (chrec_b = {0B, +, 8}_8)
+  (overlap_iterations_a = [0])
+  (overlap_iterations_b = [0]))
+)
+(compute_affine_dependence
+  ref_a: *_246, stmt_a: _247 = *_246;
+  ref_b: *_246, stmt_b: _247 = *_246;
+(analyze_overlapping_iterations 
+  (chrec_a = {0B, +, 8}_8)
+  (chrec_b = {0B, +, 8}_8)
+  (overlap_iterations_a = [0])
+  (overlap_iterations_b = [0]))
+)
+(compute_affine_dependence
+  ref_a: *_248, stmt_a: *_248 = _249;
+  ref_b: *_248, stmt_b: *_248 = _249;
+(analyze_overlapping_iterations 
+  (chrec_a = {0B, +, 8}_8)
+  (chrec_b = {0B, +, 8}_8)
+  (overlap_iterations_a = [0])
+  (overlap_iterations_b = [0]))
+)
+(Data Dep: 
+#(Data Ref: 
+#  bb: 50 
+#  stmt: _241 = *_240;
+#  ref: *_240;
+#  base_object: MEM[(const double *)bg_45];
+#  Access function 0: {0B, +, 8}_8
+#)
+#(Data Ref: 
+#  bb: 50 
+#  stmt: _243 = *_242;
+#  ref: *_242;
+#  base_object: MEM[(const double *)th_47];
+#  Access function 0: {0B, +, 8}_8
+#)
+    (no dependence)
+)
+(Data Dep: 
+#(Data Ref: 
+#  bb: 50 
+#  stmt: _241 = *_240;
+#  ref: *_240;
+#  base_object: MEM[(const double *)bg_45];
+#  Access function 0: {0B, +, 8}_8
+#)
+#(Data Ref: 
+#  bb: 50 
+#  stmt: *_244 = _245;
+#  ref: *_244;
+#  base_object: *comp_235;
+#  Access function 0: {0B, +, 8}_8
+#)
+    (no dependence)
+)
+(Data Dep: 
+#(Data Ref: 
+#  bb: 50 
+#  stmt: _241 = *_240;
+#  ref: *_240;
+#  base_object: MEM[(const double *)bg_45];
+#  Access function 0: {0B, +, 8}_8
+#)
+#(Data Ref: 
+#  bb: 50 
+#  stmt: _247 = *_246;
+#  ref: *_246;
+#  base_object: MEM[(const double *)cm_49];
+#  Access function 0: {0B, +, 8}_8
+#)
+    (no dependence)
+)
+(Data Dep: 
+#(Data Ref: 
+#  bb: 50 
+#  stmt: _241 = *_240;
+#  ref: *_240;
+#  base_object: MEM[(const double *)bg_45];
+#  Access function 0: {0B, +, 8}_8
+#)
+#(Data Ref: 
+#  bb: 50 
+#  stmt: *_248 = _249;
+#  ref: *_248;
+#  base_object: *tot_236;
+#  Access function 0: {0B, +, 8}_8
+#)
+    (no dependence)
+)
+(Data Dep: 
+#(Data Ref: 
+#  bb: 50 
+#  stmt: _243 = *_242;
+#  ref: *_242;
+#  base_object: MEM[(const double *)th_47];
+#  Access function 0: {0B, +, 8}_8
+#)
+#(Data Ref: 
+#  bb: 50 
+#  stmt: *_244 = _245;
+#  ref: *_244;
+#  base_object: *comp_235;
+#  Access function 0: {0B, +, 8}_8
+#)
+    (no dependence)
+)
+(Data Dep: 
+#(Data Ref: 
+#  bb: 50 
+#  stmt: _243 = *_242;
+#  ref: *_242;
+#  base_object: MEM[(const double *)th_47];
+#  Access function 0: {0B, +, 8}_8
+#)
+#(Data Ref: 
+#  bb: 50 
+#  stmt: _247 = *_246;
+#  ref: *_246;
+#  base_object: MEM[(const double *)cm_49];
+#  Access function 0: {0B, +, 8}_8
+#)
+    (no dependence)
+)
+(Data Dep: 
+#(Data Ref: 
+#  bb: 50 
+#  stmt: _243 = *_242;
+#  ref: *_242;
+#  base_object: MEM[(const double *)th_47];
+#  Access function 0: {0B, +, 8}_8
+#)
+#(Data Ref: 
+#  bb: 50 
+#  stmt: *_248 = _249;
+#  ref: *_248;
+#  base_object: *tot_236;
+#  Access function 0: {0B, +, 8}_8
+#)
+    (no dependence)
+)
+(Data Dep: 
+#(Data Ref: 
+#  bb: 50 
+#  stmt: *_244 = _245;
+#  ref: *_244;
+#  base_object: *comp_235;
+#  Access function 0: {0B, +, 8}_8
+#)
+#(Data Ref: 
+#  bb: 50 
+#  stmt: _247 = *_246;
+#  ref: *_246;
+#  base_object: MEM[(const double *)cm_49];
+#  Access function 0: {0B, +, 8}_8
+#)
+    (no dependence)
+)
+(Data Dep: 
+#(Data Ref: 
+#  bb: 50 
+#  stmt: *_244 = _245;
+#  ref: *_244;
+#  base_object: *comp_235;
+#  Access function 0: {0B, +, 8}_8
+#)
+#(Data Ref: 
+#  bb: 50 
+#  stmt: *_248 = _249;
+#  ref: *_248;
+#  base_object: *tot_236;
+#  Access function 0: {0B, +, 8}_8
+#)
+    (no dependence)
+)
+(Data Dep: 
+#(Data Ref: 
+#  bb: 50 
+#  stmt: _247 = *_246;
+#  ref: *_246;
+#  base_object: MEM[(const double *)cm_49];
+#  Access function 0: {0B, +, 8}_8
+#)
+#(Data Ref: 
+#  bb: 50 
+#  stmt: *_248 = _249;
+#  ref: *_248;
+#  base_object: *tot_236;
+#  Access function 0: {0B, +, 8}_8
+#)
+    (no dependence)
+)
+(Data Dep: 
+#(Data Ref: 
+#  bb: 50 
+#  stmt: _241 = *_240;
+#  ref: *_240;
+#  base_object: MEM[(const double *)bg_45];
+#  Access function 0: {0B, +, 8}_8
+#)
+#(Data Ref: 
+#  bb: 50 
+#  stmt: _241 = *_240;
+#  ref: *_240;
+#  base_object: MEM[(const double *)bg_45];
+#  Access function 0: {0B, +, 8}_8
+#)
+  access_fn_A: {0B, +, 8}_8
+  access_fn_B: {0B, +, 8}_8
+
+ (subscript 
+  iterations_that_access_an_element_twice_in_A: [0]
+  last_conflict: scev_not_known
+  iterations_that_access_an_element_twice_in_B: [0]
+  last_conflict: scev_not_known
+  (Subscript distance: 0 ))
+  loop nest: (8 )
+  distance_vector: 0 
+  direction_vector:     =
+)
+(Data Dep: 
+#(Data Ref: 
+#  bb: 50 
+#  stmt: _243 = *_242;
+#  ref: *_242;
+#  base_object: MEM[(const double *)th_47];
+#  Access function 0: {0B, +, 8}_8
+#)
+#(Data Ref: 
+#  bb: 50 
+#  stmt: _243 = *_242;
+#  ref: *_242;
+#  base_object: MEM[(const double *)th_47];
+#  Access function 0: {0B, +, 8}_8
+#)
+  access_fn_A: {0B, +, 8}_8
+  access_fn_B: {0B, +, 8}_8
+
+ (subscript 
+  iterations_that_access_an_element_twice_in_A: [0]
+  last_conflict: scev_not_known
+  iterations_that_access_an_element_twice_in_B: [0]
+  last_conflict: scev_not_known
+  (Subscript distance: 0 ))
+  loop nest: (8 )
+  distance_vector: 0 
+  direction_vector:     =
+)
+(Data Dep: 
+#(Data Ref: 
+#  bb: 50 
+#  stmt: *_244 = _245;
+#  ref: *_244;
+#  base_object: *comp_235;
+#  Access function 0: {0B, +, 8}_8
+#)
+#(Data Ref: 
+#  bb: 50 
+#  stmt: *_244 = _245;
+#  ref: *_244;
+#  base_object: *comp_235;
+#  Access function 0: {0B, +, 8}_8
+#)
+  access_fn_A: {0B, +, 8}_8
+  access_fn_B: {0B, +, 8}_8
+
+ (subscript 
+  iterations_that_access_an_element_twice_in_A: [0]
+  last_conflict: scev_not_known
+  iterations_that_access_an_element_twice_in_B: [0]
+  last_conflict: scev_not_known
+  (Subscript distance: 0 ))
+  loop nest: (8 )
+  distance_vector: 0 
+  direction_vector:     =
+)
+(Data Dep: 
+#(Data Ref: 
+#  bb: 50 
+#  stmt: _247 = *_246;
+#  ref: *_246;
+#  base_object: MEM[(const double *)cm_49];
+#  Access function 0: {0B, +, 8}_8
+#)
+#(Data Ref: 
+#  bb: 50 
+#  stmt: _247 = *_246;
+#  ref: *_246;
+#  base_object: MEM[(const double *)cm_49];
+#  Access function 0: {0B, +, 8}_8
+#)
+  access_fn_A: {0B, +, 8}_8
+  access_fn_B: {0B, +, 8}_8
+
+ (subscript 
+  iterations_that_access_an_element_twice_in_A: [0]
+  last_conflict: scev_not_known
+  iterations_that_access_an_element_twice_in_B: [0]
+  last_conflict: scev_not_known
+  (Subscript distance: 0 ))
+  loop nest: (8 )
+  distance_vector: 0 
+  direction_vector:     =
+)
+(Data Dep: 
+#(Data Ref: 
+#  bb: 50 
+#  stmt: *_248 = _249;
+#  ref: *_248;
+#  base_object: *tot_236;
+#  Access function 0: {0B, +, 8}_8
+#)
+#(Data Ref: 
+#  bb: 50 
+#  stmt: *_248 = _249;
+#  ref: *_248;
+#  base_object: *tot_236;
+#  Access function 0: {0B, +, 8}_8
+#)
+  access_fn_A: {0B, +, 8}_8
+  access_fn_B: {0B, +, 8}_8
+
+ (subscript 
+  iterations_that_access_an_element_twice_in_A: [0]
+  last_conflict: scev_not_known
+  iterations_that_access_an_element_twice_in_B: [0]
+  last_conflict: scev_not_known
+  (Subscript distance: 0 ))
+  loop nest: (8 )
+  distance_vector: 0 
+  direction_vector:     =
+)
+  SUCCESS: may be parallelized
+include/common.h:138:23: optimized: parallelizing inner loop 8
+
+Updating SSA:
+Registering new PHI nodes in block #99
+Registering new PHI nodes in block #51
+Registering new PHI nodes in block #100
+Registering new PHI nodes in block #50
+Updating SSA information for statement _238 = (long unsigned int) i_37;
+Updating SSA information for statement _239 = _238 * 8;
+Updating SSA information for statement _240 = bg_45 + _239;
+Updating SSA information for statement _241 = *_240;
+Updating SSA information for statement _242 = th_47 + _239;
+Updating SSA information for statement _243 = *_242;
+Updating SSA information for statement _244 = comp_235 + _239;
+Updating SSA information for statement _245 = _241 + _243;
+Updating SSA information for statement *_244 = _245;
+Updating SSA information for statement _246 = cm_49 + _239;
+Updating SSA information for statement _247 = *_246;
+Updating SSA information for statement _248 = tot_236 + _239;
+Updating SSA information for statement _249 = _245 + _247;
+Updating SSA information for statement *_248 = _249;
+Updating SSA information for statement i_250 = i_37 + 1;
+Updating SSA information for statement if (_177 > i_250)
+Registering new PHI nodes in block #60
+Registering new PHI nodes in block #101
+Registering new PHI nodes in block #97
+Updating SSA information for statement _372 = (long unsigned int) i_37;
+Updating SSA information for statement _371 = _238 * 8;
+Updating SSA information for statement _370 = bg_45 + _239;
+Updating SSA information for statement _369 = *_240;
+Updating SSA information for statement _366 = th_47 + _239;
+Updating SSA information for statement _365 = *_242;
+Updating SSA information for statement _364 = comp_235 + _239;
+Updating SSA information for statement _363 = _241 + _243;
+Updating SSA information for statement *_244 = _245;
+Updating SSA information for statement _361 = cm_49 + _239;
+Updating SSA information for statement _360 = *_246;
+Updating SSA information for statement _359 = tot_236 + _239;
+Updating SSA information for statement _357 = _245 + _247;
+Updating SSA information for statement *_248 = _249;
+Updating SSA information for statement i_355 = i_37 + 1;
+Updating SSA information for statement if (_177 > i_250)
+Registering new PHI nodes in block #98
+
+SSA replacement table
+N_i -> { O_1 ... O_j } means that N_i replaces O_1, ..., O_j
+
+i_355 -> { i_250 }
+.MEM_356 -> { .MEM_309 }
+_357 -> { _249 }
+_359 -> { _248 }
+_360 -> { _247 }
+_361 -> { _246 }
+.MEM_362 -> { .MEM_308 }
+_363 -> { _245 }
+_364 -> { _244 }
+_365 -> { _243 }
+_366 -> { _242 }
+_369 -> { _241 }
+_370 -> { _240 }
+_371 -> { _239 }
+_372 -> { _238 }
+.MEM_373 -> { .MEM_331 }
+i_374 -> { i_37 }
+Incremental SSA update started at block: 99
+Number of blocks in CFG: 102
+Number of blocks to update: 5 (  5%)
+Affected blocks: 50 51 60 97 98
+
+
+alternative exit-first loop transform succeeded for loop 8
+Trying loop 6 as candidate
+loop 6 is innermost
+Estimating # of iterations of loop 6
+Analyzing # of iterations of loop 6
+  exit condition [1, + , 1] < _9
+  bounds on difference of bases: 0 ... 18446744073709551614
+  result:
+    # of iterations _9 + 18446744073709551615, bounded by 0xfffffffffffffffe
+Analyzing # of iterations of loop 6
+  exit condition [1, + , 1] < _9
+  bounds on difference of bases: 0 ... 18446744073709551614
+  result:
+    # of iterations _9 + 18446744073709551615, bounded by 0xfffffffffffffffe
+Statement (exit)if (_9 > i_123)
+ is executed at most _9 + 18446744073709551615 (bounded by 0xfffffffffffffffe) + 1 times in loop 6.
+Induction variable (uint8_t *) mask_43 + 1 * iteration does not wrap in statement _117 = mask_43 + i_209;
+ in loop 6.
+Statement _117 = mask_43 + i_209;
+ is executed at most 18446744073709551614 (bounded by 0xfffffffffffffffe) + 1 times in loop 6.
+Analyzing # of iterations of loop 6
+  exit condition [1, + , 1] < _9
+  bounds on difference of bases: 0 ... 18446744073709551614
+  result:
+    # of iterations _9 + 18446744073709551615, bounded by 0xfffffffffffffffe
+not replacing:
+  c_26 = PHI <c_122(43)>
+
+src/auto_parallel.c:59:5: note:  === vect_analyze_loop_form ===
+src/auto_parallel.c:59:5: note:   === get_loop_niters ===
+Analyzing # of iterations of loop 6
+  exit condition [1, + , 1] < _9
+  bounds on difference of bases: 0 ... 18446744073709551614
+  result:
+    # of iterations _9 + 18446744073709551615, bounded by 0xfffffffffffffffe
+src/auto_parallel.c:59:5: note:  Symbolic number of iterations is _9
+src/auto_parallel.c:59:5: note: detected reduction: c_122 = _120 + c_211;
+phi is c_26 = PHI <c_122(43)>
+arg of phi to exit:   value c_122 used outside loop
+  checking if it is part of reduction pattern:
+  FAILED: it is not a part of reduction.
+Trying loop 1 as candidate
+loop 1 is not innermost
+Estimating # of iterations of loop 1
+Analyzing # of iterations of loop 1
+  exit condition [0, + , 1](no_overflow) < _177
+  bounds on difference of bases: 1 ... 2147483647
+  result:
+    # of iterations (unsigned int) _177, bounded by 2147483647
+Analyzing # of iterations of loop 1
+  exit condition [0, + , 1](no_overflow) < _177
+  bounds on difference of bases: 1 ... 2147483647
+  result:
+    # of iterations (unsigned int) _177, bounded by 2147483647
+Statement (exit)if (r_62 < _177)
+ is executed at most (unsigned int) _177 (bounded by 2147483647) + 1 times in loop 1.
+Induction variable (int) 0 + 1 * iteration does not wrap in statement r_62 = r_165 + 1;
+ in loop 1.
+Statement r_62 = r_165 + 1;
+ is executed at most 2147483647 (bounded by 2147483647) + 1 times in loop 1.
+Analyzing # of iterations of loop 1
+  exit condition [0, + , 1](no_overflow) < _177
+  bounds on difference of bases: 1 ... 2147483647
+  result:
+    # of iterations (unsigned int) _177, bounded by 2147483647
+src/auto_parallel.c:59:5: note:  === vect_analyze_loop_form ===
+src/auto_parallel.c:59:5: missed:  not vectorized: multiple nested loops.
+Considering loop 1
+loop NOT innermost
+  FAILED: cannot analyze data dependencies
+Trying loop 2 as candidate
+loop 2 is not innermost
+Estimating # of iterations of loop 2
+Analyzing # of iterations of loop 2
+  exit condition [1, + , 1](no_overflow) < _199
+  bounds on difference of bases: 0 ... 2147483646
+  result:
+    # of iterations (unsigned int) _199 + 4294967295, bounded by 2147483646
+Analyzing # of iterations of loop 2
+  exit condition [1, + , 1](no_overflow) < _199
+  bounds on difference of bases: 0 ... 2147483646
+  result:
+    # of iterations (unsigned int) _199 + 4294967295, bounded by 2147483646
+Statement (exit)if (k_63 < _199)
+ is executed at most (unsigned int) _199 + 4294967295 (bounded by 2147483646) + 1 times in loop 2.
+Induction variable (int) 1 + 1 * iteration does not wrap in statement k_63 = k_166 + 1;
+ in loop 2.
+Statement k_63 = k_166 + 1;
+ is executed at most 2147483646 (bounded by 2147483646) + 1 times in loop 2.
+Analyzing # of iterations of loop 5
+  exit condition [1, + , 1](no_overflow) < n_39
+  bounds on difference of bases: 0 ... 2147483646
+  result:
+    # of iterations (unsigned int) n_39 + 4294967295, bounded by 2147483646
+Analyzing # of iterations of loop 2
+  exit condition [1, + , 1](no_overflow) < _199
+  bounds on difference of bases: 0 ... 2147483646
+  result:
+    # of iterations (unsigned int) _199 + 4294967295, bounded by 2147483646
+src/auto_parallel.c:59:5: note:  === vect_analyze_loop_form ===
+src/auto_parallel.c:59:5: missed:  not vectorized: control flow in loop.
+Considering loop 2
+loop NOT innermost
+Creating dr for *_96
+analyze_innermost: success.
+	base_address: (const uint8_t *) _207 + ((sizetype) _17 + (sizetype) _222)
+	offset from base address: 0
+	constant offset from base address: 0
+	step: 1
+	base alignment: 1
+	base misalignment: 0
+	offset alignment: 512
+	step alignment: 1
+	base_object: *(const uint8_t *) _207 + (sizetype) _222
+	Access function 0: {{0B, +, n_202}_2, +, 1}_5
+Creating dr for *_101
+analyze_innermost: success.
+	base_address: sum_41
+	offset from base address: 0
+	constant offset from base address: 0
+	step: 4
+	base alignment: 8
+	base misalignment: 0
+	offset alignment: 512
+	step alignment: 4
+	base_object: MEM[(const uint32_t *)sum_41]
+	Access function 0: {0B, +, 4}_5
+Creating dr for *_107
+analyze_innermost: success.
+	base_address: mask_43 + (sizetype) _17
+	offset from base address: 0
+	constant offset from base address: 0
+	step: 1
+	base alignment: 1
+	base misalignment: 0
+	offset alignment: 512
+	step alignment: 1
+	base_object: *mask_43
+	Access function 0: {{0B, +, n_202}_2, +, 1}_5
+(compute_affine_dependence
+  ref_a: *_96, stmt_a: _97 = *_96;
+  ref_b: *_101, stmt_b: _102 = *_101;
+) -> no dependence
+(compute_affine_dependence
+  ref_a: *_96, stmt_a: _97 = *_96;
+  ref_b: *_107, stmt_b: *_107 = _137;
+) -> no dependence
+(compute_affine_dependence
+  ref_a: *_101, stmt_a: _102 = *_101;
+  ref_b: *_107, stmt_b: *_107 = _137;
+) -> no dependence
+(compute_affine_dependence
+  ref_a: *_96, stmt_a: _97 = *_96;
+  ref_b: *_96, stmt_b: _97 = *_96;
+(analyze_overlapping_iterations 
+  (chrec_a = {{0B, +, n_202}_2, +, 1}_5)
+  (chrec_b = {{0B, +, n_202}_2, +, 1}_5)
+  (overlap_iterations_a = [0])
+  (overlap_iterations_b = [0]))
+)
+(compute_affine_dependence
+  ref_a: *_101, stmt_a: _102 = *_101;
+  ref_b: *_101, stmt_b: _102 = *_101;
+(analyze_overlapping_iterations 
+  (chrec_a = {0B, +, 4}_5)
+  (chrec_b = {0B, +, 4}_5)
+  (overlap_iterations_a = [0])
+  (overlap_iterations_b = [0]))
+)
+(compute_affine_dependence
+  ref_a: *_107, stmt_a: *_107 = _137;
+  ref_b: *_107, stmt_b: *_107 = _137;
+(analyze_overlapping_iterations 
+  (chrec_a = {{0B, +, n_202}_2, +, 1}_5)
+  (chrec_b = {{0B, +, n_202}_2, +, 1}_5)
+  (overlap_iterations_a = [0])
+  (overlap_iterations_b = [0]))
+)
+(Data Dep: 
+#(Data Ref: 
+#  bb: 37 
+#  stmt: _97 = *_96;
+#  ref: *_96;
+#  base_object: *(const uint8_t *) _207 + (sizetype) _222;
+#  Access function 0: {{0B, +, n_202}_2, +, 1}_5
+#)
+#(Data Ref: 
+#  bb: 37 
+#  stmt: _102 = *_101;
+#  ref: *_101;
+#  base_object: MEM[(const uint32_t *)sum_41];
+#  Access function 0: {0B, +, 4}_5
+#)
+    (no dependence)
+)
+(Data Dep: 
+#(Data Ref: 
+#  bb: 37 
+#  stmt: _97 = *_96;
+#  ref: *_96;
+#  base_object: *(const uint8_t *) _207 + (sizetype) _222;
+#  Access function 0: {{0B, +, n_202}_2, +, 1}_5
+#)
+#(Data Ref: 
+#  bb: 39 
+#  stmt: *_107 = _137;
+#  ref: *_107;
+#  base_object: *mask_43;
+#  Access function 0: {{0B, +, n_202}_2, +, 1}_5
+#)
+    (no dependence)
+)
+(Data Dep: 
+#(Data Ref: 
+#  bb: 37 
+#  stmt: _102 = *_101;
+#  ref: *_101;
+#  base_object: MEM[(const uint32_t *)sum_41];
+#  Access function 0: {0B, +, 4}_5
+#)
+#(Data Ref: 
+#  bb: 39 
+#  stmt: *_107 = _137;
+#  ref: *_107;
+#  base_object: *mask_43;
+#  Access function 0: {{0B, +, n_202}_2, +, 1}_5
+#)
+    (no dependence)
+)
+(Data Dep: 
+#(Data Ref: 
+#  bb: 37 
+#  stmt: _97 = *_96;
+#  ref: *_96;
+#  base_object: *(const uint8_t *) _207 + (sizetype) _222;
+#  Access function 0: {{0B, +, n_202}_2, +, 1}_5
+#)
+#(Data Ref: 
+#  bb: 37 
+#  stmt: _97 = *_96;
+#  ref: *_96;
+#  base_object: *(const uint8_t *) _207 + (sizetype) _222;
+#  Access function 0: {{0B, +, n_202}_2, +, 1}_5
+#)
+  access_fn_A: {{0B, +, n_202}_2, +, 1}_5
+  access_fn_B: {{0B, +, n_202}_2, +, 1}_5
+
+ (subscript 
+  iterations_that_access_an_element_twice_in_A: [0]
+  last_conflict: scev_not_known
+  iterations_that_access_an_element_twice_in_B: [0]
+  last_conflict: scev_not_known
+  (Subscript distance: 0 ))
+  loop nest: (2 5 )
+  distance_vector: 0 0 
+  direction_vector:     =    =
+)
+(Data Dep: 
+#(Data Ref: 
+#  bb: 37 
+#  stmt: _102 = *_101;
+#  ref: *_101;
+#  base_object: MEM[(const uint32_t *)sum_41];
+#  Access function 0: {0B, +, 4}_5
+#)
+#(Data Ref: 
+#  bb: 37 
+#  stmt: _102 = *_101;
+#  ref: *_101;
+#  base_object: MEM[(const uint32_t *)sum_41];
+#  Access function 0: {0B, +, 4}_5
+#)
+  access_fn_A: {0B, +, 4}_5
+  access_fn_B: {0B, +, 4}_5
+
+ (subscript 
+  iterations_that_access_an_element_twice_in_A: [0]
+  last_conflict: scev_not_known
+  iterations_that_access_an_element_twice_in_B: [0]
+  last_conflict: scev_not_known
+  (Subscript distance: 0 ))
+  loop nest: (2 5 )
+  distance_vector: 0 0 
+  distance_vector: 1 0 
+  direction_vector:     =    =
+  direction_vector:     +    =
+)
+(Data Dep: 
+#(Data Ref: 
+#  bb: 39 
+#  stmt: *_107 = _137;
+#  ref: *_107;
+#  base_object: *mask_43;
+#  Access function 0: {{0B, +, n_202}_2, +, 1}_5
+#)
+#(Data Ref: 
+#  bb: 39 
+#  stmt: *_107 = _137;
+#  ref: *_107;
+#  base_object: *mask_43;
+#  Access function 0: {{0B, +, n_202}_2, +, 1}_5
+#)
+  access_fn_A: {{0B, +, n_202}_2, +, 1}_5
+  access_fn_B: {{0B, +, n_202}_2, +, 1}_5
+
+ (subscript 
+  iterations_that_access_an_element_twice_in_A: [0]
+  last_conflict: scev_not_known
+  iterations_that_access_an_element_twice_in_B: [0]
+  last_conflict: scev_not_known
+  (Subscript distance: 0 ))
+  loop nest: (2 5 )
+  distance_vector: 0 0 
+  direction_vector:     =    =
+)
+  SUCCESS: may be parallelized
+src/auto_parallel.c:77:27: optimized: parallelizing outer loop 2
+
+Updating SSA:
+Registering new PHI nodes in block #0
+Registering new PHI nodes in block #2
+Registering new PHI nodes in block #3
+Updating SSA information for statement _1 = *argv_36(D);
+Updating SSA information for statement stderr.0_52 = stderr;
+Updating SSA information for statement __fprintf_chk (stderr.0_52, 2, "usage: %s data.bin [-T threshold] [-r reps] [-t threads] [-o masks.bin]\n", _1);
+Registering new PHI nodes in block #59
+Registering new PHI nodes in block #4
+Updating SSA information for statement _142 = *_141;
+Updating SSA information for statement _143 = strcmp (_142, "-T");
+Registering new PHI nodes in block #5
+Registering new PHI nodes in block #6
+Updating SSA information for statement _148 = *_147;
+Updating SSA information for statement _149 = strtol (_148, 0B, 10);
+Registering new PHI nodes in block #7
+Updating SSA information for statement _151 = strcmp (_142, "-r");
+Registering new PHI nodes in block #8
+Registering new PHI nodes in block #9
+Updating SSA information for statement _156 = *_155;
+Updating SSA information for statement _157 = strtol (_156, 0B, 10);
+Registering new PHI nodes in block #10
+Updating SSA information for statement _159 = strcmp (_142, "-t");
+Registering new PHI nodes in block #11
+Registering new PHI nodes in block #12
+Updating SSA information for statement _164 = *_163;
+Updating SSA information for statement strtol (_164, 0B, 10);
+Registering new PHI nodes in block #13
+Updating SSA information for statement _167 = strcmp (_142, "-o");
+Registering new PHI nodes in block #14
+Registering new PHI nodes in block #15
+Updating SSA information for statement _172 = *_171;
+Registering new PHI nodes in block #53
+Updating SSA information for statement _75 = *_142;
+Registering new PHI nodes in block #91
+Registering new PHI nodes in block #16
+Updating SSA information for statement _173 = *_142;
+Registering new PHI nodes in block #95
+Registering new PHI nodes in block #18
+Registering new PHI nodes in block #67
+Registering new PHI nodes in block #76
+Registering new PHI nodes in block #19
+Registering new PHI nodes in block #20
+Updating SSA information for statement f_193 = fopen (o$data_72, "rb");
+Registering new PHI nodes in block #21
+Updating SSA information for statement stderr.1_194 = stderr;
+Updating SSA information for statement __fprintf_chk (stderr.1_194, 2, "cannot open %s\n", o$data_72);
+Updating SSA information for statement hdr ={v} {CLOBBER(eol)};
+Registering new PHI nodes in block #22
+Updating SSA information for statement _195 = __fread_alias (&hdr, 4, 4, f_193);
+Registering new PHI nodes in block #23
+Updating SSA information for statement fclose (f_193);
+Updating SSA information for statement hdr ={v} {CLOBBER(eol)};
+Registering new PHI nodes in block #24
+Updating SSA information for statement _196 = hdr[0];
+Updating SSA information for statement _197 = hdr[1];
+Updating SSA information for statement _198 = hdr[2];
+Updating SSA information for statement _199 = hdr[3];
+Updating SSA information for statement _207 = malloc (total_206);
+Registering new PHI nodes in block #25
+Updating SSA information for statement fclose (f_193);
+Updating SSA information for statement stderr.2_208 = stderr;
+Updating SSA information for statement __builtin_fwrite ("out of memory\n", 1, 14, stderr.2_208);
+Updating SSA information for statement hdr ={v} {CLOBBER(eol)};
+Registering new PHI nodes in block #26
+Updating SSA information for statement _214 = __fread_alias (_207, 1, total_206, f_193);
+Registering new PHI nodes in block #27
+Updating SSA information for statement fclose (f_193);
+Updating SSA information for statement stderr.3_218 = stderr;
+Updating SSA information for statement __builtin_fwrite ("short read\n", 1, 11, stderr.3_218);
+Updating SSA information for statement hdr ={v} {CLOBBER(eol)};
+Registering new PHI nodes in block #28
+Updating SSA information for statement fclose (f_193);
+Updating SSA information for statement hdr ={v} {CLOBBER(eol)};
+Updating SSA information for statement sum_41 = malloc (_6);
+Updating SSA information for statement mask_43 = malloc (_9);
+Updating SSA information for statement bg_45 = malloc (_12);
+Updating SSA information for statement th_47 = malloc (_12);
+Updating SSA information for statement cm_49 = calloc (_11, 8);
+Registering new PHI nodes in block #29
+Updating SSA information for statement clock_gettime (1, &ts);
+Updating SSA information for statement _88 = ts.tv_sec;
+Updating SSA information for statement _90 = ts.tv_nsec;
+Updating SSA information for statement ts ={v} {CLOBBER(eol)};
+Registering new PHI nodes in block #57
+Registering new PHI nodes in block #32
+Registering new PHI nodes in block #58
+Registering new PHI nodes in block #30
+Updating SSA information for statement _79 = *_78;
+Registering new PHI nodes in block #66
+Registering new PHI nodes in block #79
+Registering new PHI nodes in block #31
+Updating SSA information for statement *_86 = s_287;
+Registering new PHI nodes in block #80
+Registering new PHI nodes in block #65
+Registering new PHI nodes in block #33
+Updating SSA information for statement clock_gettime (1, &ts);
+Updating SSA information for statement _66 = ts.tv_sec;
+Updating SSA information for statement _68 = ts.tv_nsec;
+Updating SSA information for statement ts ={v} {CLOBBER(eol)};
+Registering new PHI nodes in block #34
+Updating SSA information for statement clock_gettime (1, &ts);
+Updating SSA information for statement _110 = ts.tv_sec;
+Updating SSA information for statement _112 = ts.tv_nsec;
+Updating SSA information for statement ts ={v} {CLOBBER(eol)};
+Registering new PHI nodes in block #40
+Updating SSA information for statement *_22 = _23;
+Updating SSA information for statement *_24 = _25;
+Registering new PHI nodes in block #41
+Registering new PHI nodes in block #62
+Registering new PHI nodes in block #42
+Registering new PHI nodes in block #54
+Registering new PHI nodes in block #43
+Updating SSA information for statement _118 = *_117;
+Registering new PHI nodes in block #89
+Registering new PHI nodes in block #61
+Registering new PHI nodes in block #44
+Registering new PHI nodes in block #45
+Updating SSA information for statement f_225 = fopen (o$out_58, "wb");
+Registering new PHI nodes in block #46
+Updating SSA information for statement stderr.5_226 = stderr;
+Updating SSA information for statement __fprintf_chk (stderr.5_226, 2, "cannot write %s\n", o$out_58);
+Registering new PHI nodes in block #47
+Updating SSA information for statement hdr[0] = _196;
+Updating SSA information for statement hdr[1] = _197;
+Updating SSA information for statement hdr[2] = _199;
+Updating SSA information for statement fwrite (&hdr, 4, 3, f_225);
+Updating SSA information for statement fwrite (mask_43, 1, _9, f_225);
+Updating SSA information for statement fclose (f_225);
+Registering new PHI nodes in block #48
+Updating SSA information for statement hdr ={v} {CLOBBER(eol)};
+Registering new PHI nodes in block #49
+Updating SSA information for statement comp_235 = malloc (_12);
+Updating SSA information for statement tot_236 = malloc (_12);
+Registering new PHI nodes in block #99
+Registering new PHI nodes in block #100
+Updating SSA information for statement .paral_data_store.123.D.8791 = _351;
+Updating SSA information for statement .paral_data_store.123.comp = comp_235;
+Updating SSA information for statement .paral_data_store.123.tot = tot_236;
+Updating SSA information for statement .paral_data_store.123.bg = bg_45;
+Updating SSA information for statement .paral_data_store.123.th = th_47;
+Updating SSA information for statement .paral_data_store.123.cm = cm_49;
+Registering new PHI nodes in block #104
+Updating SSA information for statement _340 = .paral_data_load.124_334->D.8791;
+Updating SSA information for statement comp.119_337 = .paral_data_load.124_334->comp;
+Updating SSA information for statement tot.121_335 = .paral_data_load.124_334->tot;
+Updating SSA information for statement bg.117_339 = .paral_data_load.124_334->bg;
+Updating SSA information for statement th.118_338 = .paral_data_load.124_334->th;
+Updating SSA information for statement cm.120_336 = .paral_data_load.124_334->cm;
+Registering new PHI nodes in block #106
+Registering new PHI nodes in block #102
+Registering new PHI nodes in block #50
+Updating SSA information for statement _241 = *_240;
+Updating SSA information for statement _243 = *_242;
+Updating SSA information for statement *_244 = _245;
+Updating SSA information for statement _247 = *_246;
+Updating SSA information for statement *_248 = _249;
+Registering new PHI nodes in block #60
+Registering new PHI nodes in block #108
+Registering new PHI nodes in block #107
+Registering new PHI nodes in block #105
+Registering new PHI nodes in block #103
+Registering new PHI nodes in block #101
+Registering new PHI nodes in block #97
+Updating SSA information for statement _369 = *_370;
+Updating SSA information for statement _365 = *_366;
+Updating SSA information for statement *_364 = _363;
+Updating SSA information for statement _360 = *_361;
+Updating SSA information for statement *_359 = _357;
+Registering new PHI nodes in block #98
+Registering new PHI nodes in block #51
+Updating SSA information for statement mean_std (bg_45, _177, &bgm, &bgs);
+Updating SSA information for statement mean_std (th_47, _177, &thm, &ths);
+Updating SSA information for statement mean_std (comp_235, _177, &cpm, &cps);
+Updating SSA information for statement mean_std (cm_49, _177, &cmm, &cms);
+Updating SSA information for statement mean_std (tot_236, _177, &tom, &tos);
+Updating SSA information for statement tos.6_251 = tos;
+Updating SSA information for statement tom.7_252 = tom;
+Updating SSA information for statement cmm.8_253 = cmm;
+Updating SSA information for statement cps.9_254 = cps;
+Updating SSA information for statement cpm.10_255 = cpm;
+Updating SSA information for statement ths.11_256 = ths;
+Updating SSA information for statement thm.12_257 = thm;
+Updating SSA information for statement bgs.13_258 = bgs;
+Updating SSA information for statement bgm.14_259 = bgm;
+Updating SSA information for statement __printf_chk (2, "%s,%d,%d,%d,%d,%d,%d,%d,%.9f,%.9f,%.9f,%.9f,%.9f,%.9f,%.9f,%.9f,%.9f,%lld\n", "auto_par", 2, _196, _197, _198, _199, o$T_81, _177, bgm.14_259, bgs.13_258, thm.12_257, ths.11_256, cpm.10_255, cps.9_254, cmm.8_253, tom.7_252, tos.6_251, c_212);
+Updating SSA information for statement stderr.24_260 = stderr;
+Updating SSA information for statement __fprintf_chk (stderr.24_260, 2, "[%s] workers=%d  %dx%d  M=%d K=%d T=%d  reps=%d\n  background : %.6f s (+-%.6f)\n  threshold  : %.6f s (+-%.6f)\n  compute    : %.6f s (+-%.6f)\n  comm       : %.6f s\n  total      : %.6f s (+-%.6f)\n  foreground pixels (all test frames): %lld\n", "auto_par", 2, _196, _197, _198, _199, o$T_81, _177, bgm.14_259, bgs.13_258, thm.12_257, ths.11_256, cpm.10_255, cps.9_254, cmm.8_253, tom.7_252, tos.6_251, c_212);
+Updating SSA information for statement free (comp_235);
+Updating SSA information for statement free (tot_236);
+Updating SSA information for statement bgm ={v} {CLOBBER(eol)};
+Updating SSA information for statement bgs ={v} {CLOBBER(eol)};
+Updating SSA information for statement thm ={v} {CLOBBER(eol)};
+Updating SSA information for statement ths ={v} {CLOBBER(eol)};
+Updating SSA information for statement cpm ={v} {CLOBBER(eol)};
+Updating SSA information for statement cps ={v} {CLOBBER(eol)};
+Updating SSA information for statement cmm ={v} {CLOBBER(eol)};
+Updating SSA information for statement cms ={v} {CLOBBER(eol)};
+Updating SSA information for statement tom ={v} {CLOBBER(eol)};
+Updating SSA information for statement tos ={v} {CLOBBER(eol)};
+Registering new PHI nodes in block #55
+Registering new PHI nodes in block #93
+Registering new PHI nodes in block #116
+Registering new PHI nodes in block #94
+Registering new PHI nodes in block #117
+Registering new PHI nodes in block #35
+Updating SSA information for statement _16 = (long unsigned int) k_166;
+Updating SSA information for statement _17 = _16 * n_202;
+Registering new PHI nodes in block #37
+Updating SSA information for statement _95 = (sizetype) i_180;
+Updating SSA information for statement _51 = _17 + _95;
+Updating SSA information for statement _38 = _51 + _222;
+Updating SSA information for statement _96 = _207 + _38;
+Updating SSA information for statement _97 = *_96;
+Updating SSA information for statement _98 = (int) _97;
+Updating SSA information for statement _99 = _98 * _198;
+Updating SSA information for statement _100 = _95 * 4;
+Updating SSA information for statement _101 = sum_41 + _100;
+Updating SSA information for statement _102 = *_101;
+Updating SSA information for statement _103 = (int) _102;
+Updating SSA information for statement d_104 = _99 - _103;
+Updating SSA information for statement if (d_104 < 0)
+Registering new PHI nodes in block #38
+Updating SSA information for statement d_105 = _103 - _99;
+Registering new PHI nodes in block #39
+Updating SSA information for statement _288 = thr_50 < d_106;
+Updating SSA information for statement _216 = (unsigned char) _288;
+Updating SSA information for statement _137 = -_216;
+Updating SSA information for statement _107 = mask_43 + _51;
+Updating SSA information for statement *_107 = _137;
+Updating SSA information for statement i_109 = i_180 + 1;
+Updating SSA information for statement if (n_39 > i_109)
+Registering new PHI nodes in block #87
+Updating SSA information for statement k_63 = k_166 + 1;
+Updating SSA information for statement if (k_63 < _199)
+Registering new PHI nodes in block #63
+Registering new PHI nodes in block #64
+Registering new PHI nodes in block #118
+Registering new PHI nodes in block #109
+Updating SSA information for statement _281 = (long unsigned int) k_166;
+Updating SSA information for statement _280 = _16 * n_202;
+Registering new PHI nodes in block #110
+Updating SSA information for statement _273 = (sizetype) i_180;
+Updating SSA information for statement _272 = _17 + _95;
+Updating SSA information for statement _271 = _51 + _222;
+Updating SSA information for statement _270 = _207 + _38;
+Updating SSA information for statement _266 = *_96;
+Updating SSA information for statement _264 = (int) _97;
+Updating SSA information for statement _237 = _98 * _198;
+Updating SSA information for statement _233 = _95 * 4;
+Updating SSA information for statement _229 = sum_41 + _100;
+Updating SSA information for statement _228 = *_101;
+Updating SSA information for statement _227 = (int) _102;
+Updating SSA information for statement d_224 = _99 - _103;
+Updating SSA information for statement if (d_104 < 0)
+Registering new PHI nodes in block #111
+Updating SSA information for statement d_220 = _103 - _99;
+Registering new PHI nodes in block #112
+Updating SSA information for statement _190 = thr_50 < d_106;
+Updating SSA information for statement _189 = (unsigned char) _288;
+Updating SSA information for statement _188 = -_216;
+Updating SSA information for statement _186 = mask_43 + _51;
+Updating SSA information for statement *_107 = _137;
+Updating SSA information for statement i_179 = i_180 + 1;
+Updating SSA information for statement if (n_39 > i_109)
+Registering new PHI nodes in block #113
+Registering new PHI nodes in block #114
+Updating SSA information for statement k_138 = k_166 + 1;
+Updating SSA information for statement if (k_63 < _199)
+Registering new PHI nodes in block #115
+Registering new PHI nodes in block #85
+Registering new PHI nodes in block #96
+Registering new PHI nodes in block #52
+Updating SSA information for statement d ={v} {CLOBBER(eol)};
+Updating SSA information for statement return _28;
+
+SSA replacement table
+N_i -> { O_1 ... O_j } means that N_i replaces O_1, ..., O_j
+
+k_138 -> { k_63 }
+.MEM_178 -> { .MEM_213 }
+i_179 -> { i_109 }
+.MEM_184 -> { .MEM_134 }
+_186 -> { _107 }
+_188 -> { _137 }
+_189 -> { _216 }
+_190 -> { _288 }
+d_192 -> { d_106 }
+d_220 -> { d_105 }
+d_224 -> { d_104 }
+_227 -> { _103 }
+_228 -> { _102 }
+_229 -> { _101 }
+_233 -> { _100 }
+_237 -> { _99 }
+_264 -> { _98 }
+_266 -> { _97 }
+_270 -> { _96 }
+_271 -> { _38 }
+_272 -> { _51 }
+_273 -> { _95 }
+.MEM_274 -> { .MEM_296 }
+i_279 -> { i_180 }
+_280 -> { _17 }
+_281 -> { _16 }
+.MEM_282 -> { .MEM_129 }
+k_284 -> { k_166 }
+
+Symbols to be put in SSA form
+{ D.8499 }
+Incremental SSA update started at block: 0
+Number of blocks in CFG: 119
+Number of blocks to update: 97 ( 82%)
+Affected blocks: 0 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 57 58 59 60 61 62 63 64 65 66 67 76 79 80 85 87 89 91 93 94 95 96 97 98 99 100 101 102 103 104 105 106 107 108 109 110 111 112 113 114 115 116 117 118
+
+
+alternative exit-first loop transform succeeded for loop 2
+Skipping loop 5 as inner loop of parallelized loop
+Trying loop 3 as candidate
+loop 3 is not innermost
+Estimating # of iterations of loop 3
+Analyzing # of iterations of loop 3
+  exit condition [1, + , 1](no_overflow) < n_39
+  bounds on difference of bases: 0 ... 2147483646
+  result:
+    # of iterations (unsigned int) n_39 + 4294967295, bounded by 2147483646
+Analyzing # of iterations of loop 3
+  exit condition [1, + , 1](no_overflow) < n_39
+  bounds on difference of bases: 0 ... 2147483646
+  result:
+    # of iterations (unsigned int) n_39 + 4294967295, bounded by 2147483646
+Statement (exit)if (n_39 > i_87)
+ is executed at most (unsigned int) n_39 + 4294967295 (bounded by 2147483646) + 1 times in loop 3.
+Induction variable (uint32_t *) sum_41 + 4 * iteration does not wrap in statement _86 = sum_41 + _85;
+ in loop 3.
+Statement _86 = sum_41 + _85;
+ is executed at most 4611686018427387902 (bounded by 4611686018427387902) + 1 times in loop 3.
+Induction variable (int) 1 + 1 * iteration does not wrap in statement i_87 = i_232 + 1;
+ in loop 3.
+Statement i_87 = i_232 + 1;
+ is executed at most 2147483646 (bounded by 2147483646) + 1 times in loop 3.
+Analyzing # of iterations of loop 3
+  exit condition [1, + , 1](no_overflow) < n_39
+  bounds on difference of bases: 0 ... 2147483646
+  result:
+    # of iterations (unsigned int) n_39 + 4294967295, bounded by 2147483646
+src/auto_parallel.c:59:5: note:  === vect_analyze_loop_form ===
+src/auto_parallel.c:59:5: missed:  not vectorized: control flow in loop.
+Considering loop 3
+loop NOT innermost
+Creating dr for *_78
+analyze_innermost: success.
+	base_address: (const uint8_t *) _207 + (sizetype) i_232
+	offset from base address: 0
+	constant offset from base address: 0
+	step: (ssizetype) n_202
+	base alignment: 1
+	base misalignment: 0
+	offset alignment: 512
+	step alignment: 1
+	base_object: MEM[(const uint8_t *)_207]
+	Access function 0: {{0B, +, 1}_3, +, n_202}_4
+Creating dr for *_86
+analyze_innermost: success.
+	base_address: sum_41
+	offset from base address: 0
+	constant offset from base address: 0
+	step: 4
+	base alignment: 8
+	base misalignment: 0
+	offset alignment: 512
+	step alignment: 4
+	base_object: *sum_41
+	Access function 0: {0B, +, 4}_3
+(compute_affine_dependence
+  ref_a: *_78, stmt_a: _79 = *_78;
+  ref_b: *_86, stmt_b: *_86 = s_287;
+) -> no dependence
+(compute_affine_dependence
+  ref_a: *_78, stmt_a: _79 = *_78;
+  ref_b: *_78, stmt_b: _79 = *_78;
+(analyze_overlapping_iterations 
+  (chrec_a = {{0B, +, 1}_3, +, n_202}_4)
+  (chrec_b = {{0B, +, 1}_3, +, n_202}_4)
+  (overlap_iterations_a = [0])
+  (overlap_iterations_b = [0]))
+)
+(compute_affine_dependence
+  ref_a: *_86, stmt_a: *_86 = s_287;
+  ref_b: *_86, stmt_b: *_86 = s_287;
+(analyze_overlapping_iterations 
+  (chrec_a = {0B, +, 4}_3)
+  (chrec_b = {0B, +, 4}_3)
+  (overlap_iterations_a = [0])
+  (overlap_iterations_b = [0]))
+)
+(Data Dep: 
+#(Data Ref: 
+#  bb: 30 
+#  stmt: _79 = *_78;
+#  ref: *_78;
+#  base_object: MEM[(const uint8_t *)_207];
+#  Access function 0: {{0B, +, 1}_3, +, n_202}_4
+#)
+#(Data Ref: 
+#  bb: 31 
+#  stmt: *_86 = s_287;
+#  ref: *_86;
+#  base_object: *sum_41;
+#  Access function 0: {0B, +, 4}_3
+#)
+    (no dependence)
+)
+(Data Dep: 
+#(Data Ref: 
+#  bb: 30 
+#  stmt: _79 = *_78;
+#  ref: *_78;
+#  base_object: MEM[(const uint8_t *)_207];
+#  Access function 0: {{0B, +, 1}_3, +, n_202}_4
+#)
+#(Data Ref: 
+#  bb: 30 
+#  stmt: _79 = *_78;
+#  ref: *_78;
+#  base_object: MEM[(const uint8_t *)_207];
+#  Access function 0: {{0B, +, 1}_3, +, n_202}_4
+#)
+  access_fn_A: {{0B, +, 1}_3, +, n_202}_4
+  access_fn_B: {{0B, +, 1}_3, +, n_202}_4
+
+ (subscript 
+  iterations_that_access_an_element_twice_in_A: [0]
+  last_conflict: scev_not_known
+  iterations_that_access_an_element_twice_in_B: [0]
+  last_conflict: scev_not_known
+  (Subscript distance: 0 ))
+  loop nest: (3 4 )
+  distance_vector: 0 0 
+  direction_vector:     =    =
+)
+(Data Dep: 
+#(Data Ref: 
+#  bb: 31 
+#  stmt: *_86 = s_287;
+#  ref: *_86;
+#  base_object: *sum_41;
+#  Access function 0: {0B, +, 4}_3
+#)
+#(Data Ref: 
+#  bb: 31 
+#  stmt: *_86 = s_287;
+#  ref: *_86;
+#  base_object: *sum_41;
+#  Access function 0: {0B, +, 4}_3
+#)
+  access_fn_A: {0B, +, 4}_3
+  access_fn_B: {0B, +, 4}_3
+
+ (subscript 
+  iterations_that_access_an_element_twice_in_A: [0]
+  last_conflict: scev_not_known
+  iterations_that_access_an_element_twice_in_B: [0]
+  last_conflict: scev_not_known
+  (Subscript distance: 0 ))
+  loop nest: (3 4 )
+  distance_vector: 0 0 
+  direction_vector:     =    =
+)
+  SUCCESS: may be parallelized
+src/auto_parallel.c:29:23: optimized: parallelizing outer loop 3
+
+Updating SSA:
+Registering new PHI nodes in block #0
+Registering new PHI nodes in block #2
+Registering new PHI nodes in block #3
+Updating SSA information for statement _1 = *argv_36(D);
+Updating SSA information for statement stderr.0_52 = stderr;
+Updating SSA information for statement __fprintf_chk (stderr.0_52, 2, "usage: %s data.bin [-T threshold] [-r reps] [-t threads] [-o masks.bin]\n", _1);
+Registering new PHI nodes in block #59
+Registering new PHI nodes in block #4
+Updating SSA information for statement _142 = *_141;
+Updating SSA information for statement _143 = strcmp (_142, "-T");
+Registering new PHI nodes in block #5
+Registering new PHI nodes in block #6
+Updating SSA information for statement _148 = *_147;
+Updating SSA information for statement _149 = strtol (_148, 0B, 10);
+Registering new PHI nodes in block #7
+Updating SSA information for statement _151 = strcmp (_142, "-r");
+Registering new PHI nodes in block #8
+Registering new PHI nodes in block #9
+Updating SSA information for statement _156 = *_155;
+Updating SSA information for statement _157 = strtol (_156, 0B, 10);
+Registering new PHI nodes in block #10
+Updating SSA information for statement _159 = strcmp (_142, "-t");
+Registering new PHI nodes in block #11
+Registering new PHI nodes in block #12
+Updating SSA information for statement _164 = *_163;
+Updating SSA information for statement strtol (_164, 0B, 10);
+Registering new PHI nodes in block #13
+Updating SSA information for statement _167 = strcmp (_142, "-o");
+Registering new PHI nodes in block #14
+Registering new PHI nodes in block #15
+Updating SSA information for statement _172 = *_171;
+Registering new PHI nodes in block #53
+Updating SSA information for statement _75 = *_142;
+Registering new PHI nodes in block #91
+Registering new PHI nodes in block #16
+Updating SSA information for statement _173 = *_142;
+Registering new PHI nodes in block #95
+Registering new PHI nodes in block #18
+Registering new PHI nodes in block #67
+Registering new PHI nodes in block #76
+Registering new PHI nodes in block #19
+Registering new PHI nodes in block #20
+Updating SSA information for statement f_193 = fopen (o$data_72, "rb");
+Registering new PHI nodes in block #21
+Updating SSA information for statement stderr.1_194 = stderr;
+Updating SSA information for statement __fprintf_chk (stderr.1_194, 2, "cannot open %s\n", o$data_72);
+Updating SSA information for statement hdr ={v} {CLOBBER(eol)};
+Registering new PHI nodes in block #22
+Updating SSA information for statement _195 = __fread_alias (&hdr, 4, 4, f_193);
+Registering new PHI nodes in block #23
+Updating SSA information for statement fclose (f_193);
+Updating SSA information for statement hdr ={v} {CLOBBER(eol)};
+Registering new PHI nodes in block #24
+Updating SSA information for statement _196 = hdr[0];
+Updating SSA information for statement _197 = hdr[1];
+Updating SSA information for statement _198 = hdr[2];
+Updating SSA information for statement _199 = hdr[3];
+Updating SSA information for statement _207 = malloc (total_206);
+Registering new PHI nodes in block #25
+Updating SSA information for statement fclose (f_193);
+Updating SSA information for statement stderr.2_208 = stderr;
+Updating SSA information for statement __builtin_fwrite ("out of memory\n", 1, 14, stderr.2_208);
+Updating SSA information for statement hdr ={v} {CLOBBER(eol)};
+Registering new PHI nodes in block #26
+Updating SSA information for statement _214 = __fread_alias (_207, 1, total_206, f_193);
+Registering new PHI nodes in block #27
+Updating SSA information for statement fclose (f_193);
+Updating SSA information for statement stderr.3_218 = stderr;
+Updating SSA information for statement __builtin_fwrite ("short read\n", 1, 11, stderr.3_218);
+Updating SSA information for statement hdr ={v} {CLOBBER(eol)};
+Registering new PHI nodes in block #28
+Updating SSA information for statement fclose (f_193);
+Updating SSA information for statement hdr ={v} {CLOBBER(eol)};
+Updating SSA information for statement sum_41 = malloc (_6);
+Updating SSA information for statement mask_43 = malloc (_9);
+Updating SSA information for statement bg_45 = malloc (_12);
+Updating SSA information for statement th_47 = malloc (_12);
+Updating SSA information for statement cm_49 = calloc (_11, 8);
+Registering new PHI nodes in block #29
+Updating SSA information for statement clock_gettime (1, &ts);
+Updating SSA information for statement _88 = ts.tv_sec;
+Updating SSA information for statement _90 = ts.tv_nsec;
+Updating SSA information for statement ts ={v} {CLOBBER(eol)};
+Registering new PHI nodes in block #57
+Registering new PHI nodes in block #133
+Registering new PHI nodes in block #80
+Registering new PHI nodes in block #134
+Registering new PHI nodes in block #32
+Updating SSA information for statement _390 = (long unsigned int) i_232;
+Registering new PHI nodes in block #58
+Registering new PHI nodes in block #30
+Updating SSA information for statement _73 = (long unsigned int) j_234;
+Updating SSA information for statement _74 = _73 * n_202;
+Updating SSA information for statement _77 = _74 + _390;
+Updating SSA information for statement _78 = _207 + _77;
+Updating SSA information for statement _79 = *_78;
+Updating SSA information for statement _80 = (unsigned int) _79;
+Updating SSA information for statement s_82 = _80 + s_210;
+Updating SSA information for statement j_83 = j_234 + 1;
+Updating SSA information for statement if (j_83 < _198)
+Registering new PHI nodes in block #66
+Registering new PHI nodes in block #79
+Registering new PHI nodes in block #31
+Updating SSA information for statement _85 = _390 * 4;
+Updating SSA information for statement _86 = sum_41 + _85;
+Updating SSA information for statement *_86 = s_287;
+Updating SSA information for statement i_87 = i_232 + 1;
+Updating SSA information for statement if (n_39 > i_87)
+Registering new PHI nodes in block #65
+Registering new PHI nodes in block #135
+Registering new PHI nodes in block #126
+Updating SSA information for statement _358 = (long unsigned int) i_232;
+Registering new PHI nodes in block #127
+Registering new PHI nodes in block #128
+Updating SSA information for statement _84 = (long unsigned int) j_234;
+Updating SSA information for statement _231 = _73 * n_202;
+Updating SSA information for statement _396 = _74 + _390;
+Updating SSA information for statement _397 = _207 + _77;
+Updating SSA information for statement _398 = *_78;
+Updating SSA information for statement _399 = (unsigned int) _79;
+Updating SSA information for statement s_400 = _80 + s_210;
+Updating SSA information for statement j_401 = j_234 + 1;
+Updating SSA information for statement if (j_83 < _198)
+Registering new PHI nodes in block #129
+Registering new PHI nodes in block #130
+Registering new PHI nodes in block #131
+Updating SSA information for statement _404 = _390 * 4;
+Updating SSA information for statement _405 = sum_41 + _85;
+Updating SSA information for statement *_86 = s_287;
+Updating SSA information for statement i_407 = i_232 + 1;
+Updating SSA information for statement if (n_39 > i_87)
+Registering new PHI nodes in block #132
+Registering new PHI nodes in block #33
+Updating SSA information for statement clock_gettime (1, &ts);
+Updating SSA information for statement _66 = ts.tv_sec;
+Updating SSA information for statement _68 = ts.tv_nsec;
+Updating SSA information for statement ts ={v} {CLOBBER(eol)};
+Registering new PHI nodes in block #34
+Updating SSA information for statement clock_gettime (1, &ts);
+Updating SSA information for statement _110 = ts.tv_sec;
+Updating SSA information for statement _112 = ts.tv_nsec;
+Updating SSA information for statement ts ={v} {CLOBBER(eol)};
+Registering new PHI nodes in block #40
+Updating SSA information for statement *_22 = _23;
+Updating SSA information for statement *_24 = _25;
+Registering new PHI nodes in block #41
+Registering new PHI nodes in block #62
+Registering new PHI nodes in block #42
+Registering new PHI nodes in block #54
+Registering new PHI nodes in block #43
+Updating SSA information for statement _118 = *_117;
+Registering new PHI nodes in block #89
+Registering new PHI nodes in block #61
+Registering new PHI nodes in block #44
+Registering new PHI nodes in block #45
+Updating SSA information for statement f_225 = fopen (o$out_58, "wb");
+Registering new PHI nodes in block #46
+Updating SSA information for statement stderr.5_226 = stderr;
+Updating SSA information for statement __fprintf_chk (stderr.5_226, 2, "cannot write %s\n", o$out_58);
+Registering new PHI nodes in block #47
+Updating SSA information for statement hdr[0] = _196;
+Updating SSA information for statement hdr[1] = _197;
+Updating SSA information for statement hdr[2] = _199;
+Updating SSA information for statement fwrite (&hdr, 4, 3, f_225);
+Updating SSA information for statement fwrite (mask_43, 1, _9, f_225);
+Updating SSA information for statement fclose (f_225);
+Registering new PHI nodes in block #48
+Updating SSA information for statement hdr ={v} {CLOBBER(eol)};
+Registering new PHI nodes in block #49
+Updating SSA information for statement comp_235 = malloc (_12);
+Updating SSA information for statement tot_236 = malloc (_12);
+Registering new PHI nodes in block #99
+Registering new PHI nodes in block #100
+Updating SSA information for statement .paral_data_store.123.D.8791 = _351;
+Updating SSA information for statement .paral_data_store.123.comp = comp_235;
+Updating SSA information for statement .paral_data_store.123.tot = tot_236;
+Updating SSA information for statement .paral_data_store.123.bg = bg_45;
+Updating SSA information for statement .paral_data_store.123.th = th_47;
+Updating SSA information for statement .paral_data_store.123.cm = cm_49;
+Registering new PHI nodes in block #104
+Updating SSA information for statement _340 = .paral_data_load.124_334->D.8791;
+Updating SSA information for statement comp.119_337 = .paral_data_load.124_334->comp;
+Updating SSA information for statement tot.121_335 = .paral_data_load.124_334->tot;
+Updating SSA information for statement bg.117_339 = .paral_data_load.124_334->bg;
+Updating SSA information for statement th.118_338 = .paral_data_load.124_334->th;
+Updating SSA information for statement cm.120_336 = .paral_data_load.124_334->cm;
+Registering new PHI nodes in block #106
+Registering new PHI nodes in block #102
+Registering new PHI nodes in block #50
+Updating SSA information for statement _241 = *_240;
+Updating SSA information for statement _243 = *_242;
+Updating SSA information for statement *_244 = _245;
+Updating SSA information for statement _247 = *_246;
+Updating SSA information for statement *_248 = _249;
+Registering new PHI nodes in block #60
+Registering new PHI nodes in block #108
+Registering new PHI nodes in block #107
+Registering new PHI nodes in block #105
+Registering new PHI nodes in block #103
+Registering new PHI nodes in block #101
+Registering new PHI nodes in block #97
+Updating SSA information for statement _369 = *_370;
+Updating SSA information for statement _365 = *_366;
+Updating SSA information for statement *_364 = _363;
+Updating SSA information for statement _360 = *_361;
+Updating SSA information for statement *_359 = _357;
+Registering new PHI nodes in block #98
+Registering new PHI nodes in block #51
+Updating SSA information for statement mean_std (bg_45, _177, &bgm, &bgs);
+Updating SSA information for statement mean_std (th_47, _177, &thm, &ths);
+Updating SSA information for statement mean_std (comp_235, _177, &cpm, &cps);
+Updating SSA information for statement mean_std (cm_49, _177, &cmm, &cms);
+Updating SSA information for statement mean_std (tot_236, _177, &tom, &tos);
+Updating SSA information for statement tos.6_251 = tos;
+Updating SSA information for statement tom.7_252 = tom;
+Updating SSA information for statement cmm.8_253 = cmm;
+Updating SSA information for statement cps.9_254 = cps;
+Updating SSA information for statement cpm.10_255 = cpm;
+Updating SSA information for statement ths.11_256 = ths;
+Updating SSA information for statement thm.12_257 = thm;
+Updating SSA information for statement bgs.13_258 = bgs;
+Updating SSA information for statement bgm.14_259 = bgm;
+Updating SSA information for statement __printf_chk (2, "%s,%d,%d,%d,%d,%d,%d,%d,%.9f,%.9f,%.9f,%.9f,%.9f,%.9f,%.9f,%.9f,%.9f,%lld\n", "auto_par", 2, _196, _197, _198, _199, o$T_81, _177, bgm.14_259, bgs.13_258, thm.12_257, ths.11_256, cpm.10_255, cps.9_254, cmm.8_253, tom.7_252, tos.6_251, c_212);
+Updating SSA information for statement stderr.24_260 = stderr;
+Updating SSA information for statement __fprintf_chk (stderr.24_260, 2, "[%s] workers=%d  %dx%d  M=%d K=%d T=%d  reps=%d\n  background : %.6f s (+-%.6f)\n  threshold  : %.6f s (+-%.6f)\n  compute    : %.6f s (+-%.6f)\n  comm       : %.6f s\n  total      : %.6f s (+-%.6f)\n  foreground pixels (all test frames): %lld\n", "auto_par", 2, _196, _197, _198, _199, o$T_81, _177, bgm.14_259, bgs.13_258, thm.12_257, ths.11_256, cpm.10_255, cps.9_254, cmm.8_253, tom.7_252, tos.6_251, c_212);
+Updating SSA information for statement free (comp_235);
+Updating SSA information for statement free (tot_236);
+Updating SSA information for statement bgm ={v} {CLOBBER(eol)};
+Updating SSA information for statement bgs ={v} {CLOBBER(eol)};
+Updating SSA information for statement thm ={v} {CLOBBER(eol)};
+Updating SSA information for statement ths ={v} {CLOBBER(eol)};
+Updating SSA information for statement cpm ={v} {CLOBBER(eol)};
+Updating SSA information for statement cps ={v} {CLOBBER(eol)};
+Updating SSA information for statement cmm ={v} {CLOBBER(eol)};
+Updating SSA information for statement cms ={v} {CLOBBER(eol)};
+Updating SSA information for statement tom ={v} {CLOBBER(eol)};
+Updating SSA information for statement tos ={v} {CLOBBER(eol)};
+Registering new PHI nodes in block #55
+Registering new PHI nodes in block #93
+Registering new PHI nodes in block #116
+Registering new PHI nodes in block #117
+Updating SSA information for statement .paral_data_store.134.n = n_39;
+Updating SSA information for statement .paral_data_store.134.D.8812 = _222;
+Updating SSA information for statement .paral_data_store.134.sum = sum_41;
+Updating SSA information for statement .paral_data_store.134.D.8814 = _198;
+Updating SSA information for statement .paral_data_store.134.mask = mask_43;
+Updating SSA information for statement .paral_data_store.134.D.8816 = _57;
+Updating SSA information for statement .paral_data_store.134.n = n_202;
+Updating SSA information for statement .paral_data_store.134.thr = thr_50;
+Updating SSA information for statement .paral_data_store.134.D.8819 = _207;
+Registering new PHI nodes in block #121
+Updating SSA information for statement n.132_3 = .paral_data_load.135_343->n;
+Updating SSA information for statement _15 = .paral_data_load.135_343->D.8812;
+Updating SSA information for statement sum.128_8 = .paral_data_load.135_343->sum;
+Updating SSA information for statement _13 = .paral_data_load.135_343->D.8814;
+Updating SSA information for statement mask.131_4 = .paral_data_load.135_343->mask;
+Updating SSA information for statement _27 = .paral_data_load.135_343->D.8816;
+Updating SSA information for statement n.126_19 = .paral_data_load.135_343->n;
+Updating SSA information for statement thr.130_7 = .paral_data_load.135_343->thr;
+Updating SSA information for statement _14 = .paral_data_load.135_343->D.8819;
+Registering new PHI nodes in block #123
+Registering new PHI nodes in block #124
+Registering new PHI nodes in block #122
+Registering new PHI nodes in block #120
+Registering new PHI nodes in block #119
+Registering new PHI nodes in block #35
+Registering new PHI nodes in block #37
+Updating SSA information for statement _97 = *_96;
+Updating SSA information for statement _102 = *_101;
+Registering new PHI nodes in block #38
+Registering new PHI nodes in block #39
+Updating SSA information for statement *_107 = _137;
+Registering new PHI nodes in block #87
+Registering new PHI nodes in block #63
+Registering new PHI nodes in block #125
+Registering new PHI nodes in block #64
+Registering new PHI nodes in block #94
+Registering new PHI nodes in block #118
+Registering new PHI nodes in block #109
+Registering new PHI nodes in block #110
+Updating SSA information for statement _266 = *_270;
+Updating SSA information for statement _228 = *_229;
+Registering new PHI nodes in block #111
+Registering new PHI nodes in block #112
+Updating SSA information for statement *_186 = _188;
+Registering new PHI nodes in block #113
+Registering new PHI nodes in block #114
+Registering new PHI nodes in block #115
+Registering new PHI nodes in block #85
+Registering new PHI nodes in block #96
+Registering new PHI nodes in block #52
+Updating SSA information for statement d ={v} {CLOBBER(eol)};
+Updating SSA information for statement return _28;
+
+SSA replacement table
+N_i -> { O_1 ... O_j } means that N_i replaces O_1, ..., O_j
+
+i_5 -> { i_232 }
+j_76 -> { j_234 }
+_84 -> { _73 }
+_231 -> { _74 }
+_358 -> { _390 }
+.MEM_367 -> { .MEM_217 }
+s_368 -> { s_210 }
+_396 -> { _77 }
+_397 -> { _78 }
+_398 -> { _79 }
+_399 -> { _80 }
+s_400 -> { s_82 }
+j_401 -> { j_83 }
+s_402 -> { s_221 }
+s_403 -> { s_287 }
+_404 -> { _85 }
+_405 -> { _86 }
+.MEM_406 -> { .MEM_130 }
+i_407 -> { i_87 }
+
+Symbols to be put in SSA form
+{ D.8499 }
+Incremental SSA update started at block: 0
+Number of blocks in CFG: 136
+Number of blocks to update: 114 ( 84%)
+Affected blocks: 0 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 57 58 59 60 61 62 63 64 65 66 67 76 79 80 85 87 89 91 93 94 95 96 97 98 99 100 101 102 103 104 105 106 107 108 109 110 111 112 113 114 115 116 117 118 119 120 121 122 123 124 125 126 127 128 129 130 131 132 133 134 135
+
+
+alternative exit-first loop transform succeeded for loop 3
+Skipping loop 4 as inner loop of parallelized loop
+Trying loop 7 as candidate
+loop 7 is innermost
+loop is !single_dom_exit
+
+Updating SSA:
+Registering new PHI nodes in block #0
+Registering new PHI nodes in block #2
+Registering new PHI nodes in block #3
+Updating SSA information for statement _1 = *argv_36(D);
+Updating SSA information for statement stderr.0_52 = stderr;
+Updating SSA information for statement __fprintf_chk (stderr.0_52, 2, "usage: %s data.bin [-T threshold] [-r reps] [-t threads] [-o masks.bin]\n", _1);
+Registering new PHI nodes in block #59
+Registering new PHI nodes in block #4
+Updating SSA information for statement _142 = *_141;
+Updating SSA information for statement _143 = strcmp (_142, "-T");
+Registering new PHI nodes in block #5
+Registering new PHI nodes in block #6
+Updating SSA information for statement _148 = *_147;
+Updating SSA information for statement _149 = strtol (_148, 0B, 10);
+Registering new PHI nodes in block #7
+Updating SSA information for statement _151 = strcmp (_142, "-r");
+Registering new PHI nodes in block #8
+Registering new PHI nodes in block #9
+Updating SSA information for statement _156 = *_155;
+Updating SSA information for statement _157 = strtol (_156, 0B, 10);
+Registering new PHI nodes in block #10
+Updating SSA information for statement _159 = strcmp (_142, "-t");
+Registering new PHI nodes in block #11
+Registering new PHI nodes in block #12
+Updating SSA information for statement _164 = *_163;
+Updating SSA information for statement strtol (_164, 0B, 10);
+Registering new PHI nodes in block #13
+Updating SSA information for statement _167 = strcmp (_142, "-o");
+Registering new PHI nodes in block #14
+Registering new PHI nodes in block #15
+Updating SSA information for statement _172 = *_171;
+Registering new PHI nodes in block #53
+Updating SSA information for statement _75 = *_142;
+Registering new PHI nodes in block #91
+Registering new PHI nodes in block #16
+Updating SSA information for statement _173 = *_142;
+Registering new PHI nodes in block #95
+Registering new PHI nodes in block #18
+Registering new PHI nodes in block #67
+Registering new PHI nodes in block #76
+Registering new PHI nodes in block #19
+Registering new PHI nodes in block #20
+Updating SSA information for statement f_193 = fopen (o$data_72, "rb");
+Registering new PHI nodes in block #21
+Updating SSA information for statement stderr.1_194 = stderr;
+Updating SSA information for statement __fprintf_chk (stderr.1_194, 2, "cannot open %s\n", o$data_72);
+Updating SSA information for statement hdr ={v} {CLOBBER(eol)};
+Registering new PHI nodes in block #22
+Updating SSA information for statement _195 = __fread_alias (&hdr, 4, 4, f_193);
+Registering new PHI nodes in block #23
+Updating SSA information for statement fclose (f_193);
+Updating SSA information for statement hdr ={v} {CLOBBER(eol)};
+Registering new PHI nodes in block #24
+Updating SSA information for statement _196 = hdr[0];
+Updating SSA information for statement _197 = hdr[1];
+Updating SSA information for statement _198 = hdr[2];
+Updating SSA information for statement _199 = hdr[3];
+Updating SSA information for statement _207 = malloc (total_206);
+Registering new PHI nodes in block #25
+Updating SSA information for statement fclose (f_193);
+Updating SSA information for statement stderr.2_208 = stderr;
+Updating SSA information for statement __builtin_fwrite ("out of memory\n", 1, 14, stderr.2_208);
+Updating SSA information for statement hdr ={v} {CLOBBER(eol)};
+Registering new PHI nodes in block #26
+Updating SSA information for statement _214 = __fread_alias (_207, 1, total_206, f_193);
+Registering new PHI nodes in block #27
+Updating SSA information for statement fclose (f_193);
+Updating SSA information for statement stderr.3_218 = stderr;
+Updating SSA information for statement __builtin_fwrite ("short read\n", 1, 11, stderr.3_218);
+Updating SSA information for statement hdr ={v} {CLOBBER(eol)};
+Registering new PHI nodes in block #28
+Updating SSA information for statement fclose (f_193);
+Updating SSA information for statement hdr ={v} {CLOBBER(eol)};
+Updating SSA information for statement sum_41 = malloc (_6);
+Updating SSA information for statement mask_43 = malloc (_9);
+Updating SSA information for statement bg_45 = malloc (_12);
+Updating SSA information for statement th_47 = malloc (_12);
+Updating SSA information for statement cm_49 = calloc (_11, 8);
+Registering new PHI nodes in block #29
+Updating SSA information for statement clock_gettime (1, &ts);
+Updating SSA information for statement _88 = ts.tv_sec;
+Updating SSA information for statement _90 = ts.tv_nsec;
+Updating SSA information for statement ts ={v} {CLOBBER(eol)};
+Registering new PHI nodes in block #57
+Registering new PHI nodes in block #133
+Registering new PHI nodes in block #80
+Registering new PHI nodes in block #135
+Registering new PHI nodes in block #126
+Registering new PHI nodes in block #127
+Registering new PHI nodes in block #128
+Updating SSA information for statement _398 = *_397;
+Registering new PHI nodes in block #130
+Registering new PHI nodes in block #129
+Registering new PHI nodes in block #131
+Updating SSA information for statement *_405 = s_403;
+Registering new PHI nodes in block #132
+Registering new PHI nodes in block #134
+Updating SSA information for statement .paral_data_store.142.sum = sum_41;
+Updating SSA information for statement .paral_data_store.142.D.8832 = _198;
+Updating SSA information for statement .paral_data_store.142.D.8833 = _420;
+Updating SSA information for statement .paral_data_store.142.n = n_202;
+Updating SSA information for statement .paral_data_store.142.D.8835 = _207;
+Registering new PHI nodes in block #138
+Updating SSA information for statement sum.138_426 = .paral_data_load.143_429->sum;
+Updating SSA information for statement _425 = .paral_data_load.143_429->D.8832;
+Updating SSA information for statement _424 = .paral_data_load.143_429->D.8833;
+Updating SSA information for statement n.140_427 = .paral_data_load.143_429->n;
+Updating SSA information for statement _428 = .paral_data_load.143_429->D.8835;
+Registering new PHI nodes in block #140
+Registering new PHI nodes in block #136
+Registering new PHI nodes in block #32
+Registering new PHI nodes in block #58
+Registering new PHI nodes in block #30
+Updating SSA information for statement _79 = *_78;
+Registering new PHI nodes in block #66
+Registering new PHI nodes in block #79
+Registering new PHI nodes in block #31
+Updating SSA information for statement *_86 = s.137_287;
+Registering new PHI nodes in block #65
+Registering new PHI nodes in block #142
+Registering new PHI nodes in block #141
+Registering new PHI nodes in block #139
+Registering new PHI nodes in block #137
+Registering new PHI nodes in block #33
+Updating SSA information for statement clock_gettime (1, &ts);
+Updating SSA information for statement _66 = ts.tv_sec;
+Updating SSA information for statement _68 = ts.tv_nsec;
+Updating SSA information for statement ts ={v} {CLOBBER(eol)};
+Registering new PHI nodes in block #34
+Updating SSA information for statement clock_gettime (1, &ts);
+Updating SSA information for statement _110 = ts.tv_sec;
+Updating SSA information for statement _112 = ts.tv_nsec;
+Updating SSA information for statement ts ={v} {CLOBBER(eol)};
+Registering new PHI nodes in block #40
+Updating SSA information for statement *_22 = _23;
+Updating SSA information for statement *_24 = _25;
+Registering new PHI nodes in block #41
+Registering new PHI nodes in block #62
+Registering new PHI nodes in block #42
+Registering new PHI nodes in block #54
+Registering new PHI nodes in block #43
+Updating SSA information for statement _118 = *_117;
+Registering new PHI nodes in block #89
+Registering new PHI nodes in block #61
+Registering new PHI nodes in block #44
+Registering new PHI nodes in block #45
+Updating SSA information for statement f_225 = fopen (o$out_58, "wb");
+Registering new PHI nodes in block #46
+Updating SSA information for statement stderr.5_226 = stderr;
+Updating SSA information for statement __fprintf_chk (stderr.5_226, 2, "cannot write %s\n", o$out_58);
+Registering new PHI nodes in block #47
+Updating SSA information for statement hdr[0] = _196;
+Updating SSA information for statement hdr[1] = _197;
+Updating SSA information for statement hdr[2] = _199;
+Updating SSA information for statement fwrite (&hdr, 4, 3, f_225);
+Updating SSA information for statement fwrite (mask_43, 1, _9, f_225);
+Updating SSA information for statement fclose (f_225);
+Registering new PHI nodes in block #48
+Updating SSA information for statement hdr ={v} {CLOBBER(eol)};
+Registering new PHI nodes in block #49
+Updating SSA information for statement comp_235 = malloc (_12);
+Updating SSA information for statement tot_236 = malloc (_12);
+Registering new PHI nodes in block #99
+Registering new PHI nodes in block #100
+Updating SSA information for statement .paral_data_store.123.D.8791 = _351;
+Updating SSA information for statement .paral_data_store.123.comp = comp_235;
+Updating SSA information for statement .paral_data_store.123.tot = tot_236;
+Updating SSA information for statement .paral_data_store.123.bg = bg_45;
+Updating SSA information for statement .paral_data_store.123.th = th_47;
+Updating SSA information for statement .paral_data_store.123.cm = cm_49;
+Registering new PHI nodes in block #104
+Updating SSA information for statement _340 = .paral_data_load.124_334->D.8791;
+Updating SSA information for statement comp.119_337 = .paral_data_load.124_334->comp;
+Updating SSA information for statement tot.121_335 = .paral_data_load.124_334->tot;
+Updating SSA information for statement bg.117_339 = .paral_data_load.124_334->bg;
+Updating SSA information for statement th.118_338 = .paral_data_load.124_334->th;
+Updating SSA information for statement cm.120_336 = .paral_data_load.124_334->cm;
+Registering new PHI nodes in block #106
+Registering new PHI nodes in block #102
+Registering new PHI nodes in block #50
+Updating SSA information for statement _241 = *_240;
+Updating SSA information for statement _243 = *_242;
+Updating SSA information for statement *_244 = _245;
+Updating SSA information for statement _247 = *_246;
+Updating SSA information for statement *_248 = _249;
+Registering new PHI nodes in block #60
+Registering new PHI nodes in block #108
+Registering new PHI nodes in block #107
+Registering new PHI nodes in block #105
+Registering new PHI nodes in block #103
+Registering new PHI nodes in block #101
+Registering new PHI nodes in block #97
+Updating SSA information for statement _369 = *_370;
+Updating SSA information for statement _365 = *_366;
+Updating SSA information for statement *_364 = _363;
+Updating SSA information for statement _360 = *_361;
+Updating SSA information for statement *_359 = _357;
+Registering new PHI nodes in block #98
+Registering new PHI nodes in block #51
+Updating SSA information for statement mean_std (bg_45, _177, &bgm, &bgs);
+Updating SSA information for statement mean_std (th_47, _177, &thm, &ths);
+Updating SSA information for statement mean_std (comp_235, _177, &cpm, &cps);
+Updating SSA information for statement mean_std (cm_49, _177, &cmm, &cms);
+Updating SSA information for statement mean_std (tot_236, _177, &tom, &tos);
+Updating SSA information for statement tos.6_251 = tos;
+Updating SSA information for statement tom.7_252 = tom;
+Updating SSA information for statement cmm.8_253 = cmm;
+Updating SSA information for statement cps.9_254 = cps;
+Updating SSA information for statement cpm.10_255 = cpm;
+Updating SSA information for statement ths.11_256 = ths;
+Updating SSA information for statement thm.12_257 = thm;
+Updating SSA information for statement bgs.13_258 = bgs;
+Updating SSA information for statement bgm.14_259 = bgm;
+Updating SSA information for statement __printf_chk (2, "%s,%d,%d,%d,%d,%d,%d,%d,%.9f,%.9f,%.9f,%.9f,%.9f,%.9f,%.9f,%.9f,%.9f,%lld\n", "auto_par", 2, _196, _197, _198, _199, o$T_81, _177, bgm.14_259, bgs.13_258, thm.12_257, ths.11_256, cpm.10_255, cps.9_254, cmm.8_253, tom.7_252, tos.6_251, c_212);
+Updating SSA information for statement stderr.24_260 = stderr;
+Updating SSA information for statement __fprintf_chk (stderr.24_260, 2, "[%s] workers=%d  %dx%d  M=%d K=%d T=%d  reps=%d\n  background : %.6f s (+-%.6f)\n  threshold  : %.6f s (+-%.6f)\n  compute    : %.6f s (+-%.6f)\n  comm       : %.6f s\n  total      : %.6f s (+-%.6f)\n  foreground pixels (all test frames): %lld\n", "auto_par", 2, _196, _197, _198, _199, o$T_81, _177, bgm.14_259, bgs.13_258, thm.12_257, ths.11_256, cpm.10_255, cps.9_254, cmm.8_253, tom.7_252, tos.6_251, c_212);
+Updating SSA information for statement free (comp_235);
+Updating SSA information for statement free (tot_236);
+Updating SSA information for statement bgm ={v} {CLOBBER(eol)};
+Updating SSA information for statement bgs ={v} {CLOBBER(eol)};
+Updating SSA information for statement thm ={v} {CLOBBER(eol)};
+Updating SSA information for statement ths ={v} {CLOBBER(eol)};
+Updating SSA information for statement cpm ={v} {CLOBBER(eol)};
+Updating SSA information for statement cps ={v} {CLOBBER(eol)};
+Updating SSA information for statement cmm ={v} {CLOBBER(eol)};
+Updating SSA information for statement cms ={v} {CLOBBER(eol)};
+Updating SSA information for statement tom ={v} {CLOBBER(eol)};
+Updating SSA information for statement tos ={v} {CLOBBER(eol)};
+Registering new PHI nodes in block #55
+Registering new PHI nodes in block #93
+Registering new PHI nodes in block #116
+Registering new PHI nodes in block #117
+Updating SSA information for statement .paral_data_store.134.n = n_39;
+Updating SSA information for statement .paral_data_store.134.D.8812 = _222;
+Updating SSA information for statement .paral_data_store.134.sum = sum_41;
+Updating SSA information for statement .paral_data_store.134.D.8814 = _198;
+Updating SSA information for statement .paral_data_store.134.mask = mask_43;
+Updating SSA information for statement .paral_data_store.134.D.8816 = _57;
+Updating SSA information for statement .paral_data_store.134.n = n_202;
+Updating SSA information for statement .paral_data_store.134.thr = thr_50;
+Updating SSA information for statement .paral_data_store.134.D.8819 = _207;
+Registering new PHI nodes in block #121
+Updating SSA information for statement n.132_3 = .paral_data_load.135_343->n;
+Updating SSA information for statement _15 = .paral_data_load.135_343->D.8812;
+Updating SSA information for statement sum.128_8 = .paral_data_load.135_343->sum;
+Updating SSA information for statement _13 = .paral_data_load.135_343->D.8814;
+Updating SSA information for statement mask.131_4 = .paral_data_load.135_343->mask;
+Updating SSA information for statement _27 = .paral_data_load.135_343->D.8816;
+Updating SSA information for statement n.126_19 = .paral_data_load.135_343->n;
+Updating SSA information for statement thr.130_7 = .paral_data_load.135_343->thr;
+Updating SSA information for statement _14 = .paral_data_load.135_343->D.8819;
+Registering new PHI nodes in block #123
+Registering new PHI nodes in block #124
+Registering new PHI nodes in block #122
+Registering new PHI nodes in block #120
+Registering new PHI nodes in block #119
+Registering new PHI nodes in block #35
+Registering new PHI nodes in block #37
+Updating SSA information for statement _97 = *_96;
+Updating SSA information for statement _102 = *_101;
+Registering new PHI nodes in block #38
+Registering new PHI nodes in block #39
+Updating SSA information for statement *_107 = _137;
+Registering new PHI nodes in block #87
+Registering new PHI nodes in block #63
+Registering new PHI nodes in block #125
+Registering new PHI nodes in block #64
+Registering new PHI nodes in block #94
+Registering new PHI nodes in block #118
+Registering new PHI nodes in block #109
+Registering new PHI nodes in block #110
+Updating SSA information for statement _266 = *_270;
+Updating SSA information for statement _228 = *_229;
+Registering new PHI nodes in block #111
+Registering new PHI nodes in block #112
+Updating SSA information for statement *_186 = _188;
+Registering new PHI nodes in block #113
+Registering new PHI nodes in block #114
+Registering new PHI nodes in block #115
+Registering new PHI nodes in block #85
+Registering new PHI nodes in block #96
+Registering new PHI nodes in block #52
+Updating SSA information for statement d ={v} {CLOBBER(eol)};
+Updating SSA information for statement return _28;
+
+Symbols to be put in SSA form
+{ D.8499 }
+Incremental SSA update started at block: 0
+Number of blocks in CFG: 143
+Number of blocks to update: 121 ( 85%)
+Affected blocks: 0 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 57 58 59 60 61 62 63 64 65 66 67 76 79 80 85 87 89 91 93 94 95 96 97 98 99 100 101 102 103 104 105 106 107 108 109 110 111 112 113 114 115 116 117 118 119 120 121 122 123 124 125 126 127 128 129 130 131 132 133 134 135 136 137 138 139 140 141 142
+
+
+int main (int argc, char * * argv)
+{
+  struct  * .paral_data_load.143;
+  struct  .paral_data_store.142;
+  size_t n.140;
+  int j.139;
+  uint32_t * sum.138;
+  uint32_t s.137;
+  int i.136;
+  struct  * .paral_data_load.135;
+  struct  .paral_data_store.134;
+  int n.132;
+  uint8_t * mask.131;
+  const int32_t thr.130;
+  int32_t d.129;
+  uint32_t * sum.128;
+  int i.127;
+  size_t n.126;
+  int k.125;
+  struct  * .paral_data_load.124;
+  struct  .paral_data_store.123;
+  double * tot.121;
+  double * cm.120;
+  double * comp.119;
+  double * th.118;
+  double * bg.117;
+  int i.116;
+  uint8_t * d$test;
+  uint8_t * d$train;
+  int d$K;
+  int d$M;
+  int d$h;
+  int d$w;
+  int i;
+  double tos;
+  double tom;
+  double cms;
+  double cmm;
+  double cps;
+  double cpm;
+  double ths;
+  double thm;
+  double bgs;
+  double bgm;
+  double * tot;
+  double * comp;
+  int32_t hdr[3];
+  struct FILE * f;
+  struct FILE * f;
+  int32_t hdr[4];
+  size_t n;
+  size_t total;
+  int i;
+  const char * o$data;
+  int o$T;
+  int o$reps;
+  const char * o$out;
+  long long int c;
+  size_t i;
+  struct timespec ts;
+  int i;
+  int32_t d;
+  struct timespec ts;
+  int i;
+  uint32_t s;
+  int j;
+  struct timespec ts;
+  int k;
+  int r;
+  const int32_t thr;
+  double * cm;
+  double * th;
+  double * bg;
+  uint8_t * mask;
+  uint32_t * sum;
+  int n;
+  struct Data d;
+  char * _1;
+  long unsigned int _6;
+  long unsigned int _9;
+  long unsigned int _11;
+  long unsigned int _12;
+  int _13;
+  void * _14;
+  long unsigned int _15;
+  long unsigned int _16;
+  long unsigned int _17;
+  long unsigned int _20;
+  long unsigned int _21;
+  double * _22;
+  double _23;
+  double * _24;
+  double _25;
+  signed int _27;
+  int _28;
+  signed int ivtmp_31;
+  long unsigned int _38;
+  long unsigned int _51;
+  struct FILE * stderr.0_52;
+  signed int _57;
+  signed int ivtmp_59;
+  signed int ivtmp_64;
+  long int _66;
+  double _67;
+  long int _68;
+  double _69;
+  double _70;
+  double _71;
+  long unsigned int _73;
+  long unsigned int _74;
+  char _75;
+  long unsigned int _77;
+  const uint8_t * _78;
+  unsigned char _79;
+  unsigned int _80;
+  long unsigned int _84;
+  long unsigned int _85;
+  uint32_t * _86;
+  long int _88;
+  double _89;
+  long int _90;
+  double _91;
+  double _92;
+  double _93;
+  signed int _94;
+  sizetype _95;
+  const uint8_t * _96;
+  unsigned char _97;
+  int _98;
+  int _99;
+  long unsigned int _100;
+  const uint32_t * _101;
+  unsigned int _102;
+  int _103;
+  uint8_t * _107;
+  long int _110;
+  double _111;
+  long int _112;
+  double _113;
+  double _114;
+  double _115;
+  const uint8_t * _117;
+  unsigned char _118;
+  _Bool _119;
+  long long int _120;
+  unsigned char _137;
+  long unsigned int _139;
+  long unsigned int _140;
+  char * * _141;
+  char * _142;
+  int _143;
+  long unsigned int _145;
+  long unsigned int _146;
+  char * * _147;
+  char * _148;
+  long int _149;
+  int _150;
+  int _151;
+  signed int ivtmp_152;
+  long unsigned int _153;
+  long unsigned int _154;
+  char * * _155;
+  char * _156;
+  long int _157;
+  int _158;
+  int _159;
+  long unsigned int _161;
+  long unsigned int _162;
+  char * * _163;
+  char * _164;
+  int _167;
+  unsigned int _168;
+  long unsigned int _169;
+  long unsigned int _170;
+  char * * _171;
+  char * _172;
+  char _173;
+  unsigned int _175;
+  int _177;
+  uint8_t * _186;
+  unsigned char _188;
+  unsigned char _189;
+  _Bool _190;
+  struct FILE * stderr.1_194;
+  long unsigned int _195;
+  int _196;
+  int _197;
+  int _198;
+  int _199;
+  long unsigned int _200;
+  long unsigned int _201;
+  long unsigned int _203;
+  long unsigned int _204;
+  long unsigned int _205;
+  void * _207;
+  struct FILE * stderr.2_208;
+  long unsigned int _214;
+  unsigned char _216;
+  struct FILE * stderr.3_218;
+  long unsigned int _222;
+  struct FILE * stderr.5_226;
+  int _227;
+  unsigned int _228;
+  const uint32_t * _229;
+  long unsigned int _231;
+  long unsigned int _233;
+  int _237;
+  long unsigned int _238;
+  long unsigned int _239;
+  const double * _240;
+  double _241;
+  const double * _242;
+  double _243;
+  double * _244;
+  double _245;
+  const double * _246;
+  double _247;
+  double * _248;
+  double _249;
+  double tos.6_251;
+  double tom.7_252;
+  double cmm.8_253;
+  double cps.9_254;
+  double cpm.10_255;
+  double ths.11_256;
+  double thm.12_257;
+  double bgs.13_258;
+  double bgm.14_259;
+  struct FILE * stderr.24_260;
+  int _264;
+  unsigned char _266;
+  const uint8_t * _270;
+  long unsigned int _271;
+  long unsigned int _272;
+  sizetype _273;
+  long unsigned int _280;
+  long unsigned int _281;
+  _Bool _288;
+  unsigned int _293;
+  unsigned int _294;
+  signed int ivtmp_330;
+  signed int _340;
+  signed int ivtmp_342;
+  int _345;
+  int _346;
+  int _347;
+  int _348;
+  int prephitmp_349;
+  signed int _351;
+  signed int ivtmp_352;
+  signed int ivtmp_353;
+  signed int _354;
+  double _357;
+  long unsigned int _358;
+  double * _359;
+  double _360;
+  const double * _361;
+  double _363;
+  double * _364;
+  double _365;
+  const double * _366;
+  double _369;
+  const double * _370;
+  long unsigned int _371;
+  long unsigned int _372;
+  unsigned int _375;
+  unsigned int _376;
+  char * _387;
+  long unsigned int _390;
+  int _391;
+  long unsigned int _396;
+  const uint8_t * _397;
+  unsigned char _398;
+  unsigned int _399;
+  long unsigned int _404;
+  uint32_t * _405;
+  signed int _417;
+  signed int ivtmp_418;
+  signed int ivtmp_419;
+  signed int _420;
+  signed int ivtmp_422;
+  signed int _424;
+  int _425;
+  void * _428;
+  signed int ivtmp_432;
+
+  <bb 2> [local count: 4506395]:
+  if (argc_35(D) > 1)
+    goto <bb 59>; [89.00%]
+  else
+    goto <bb 3>; [11.00%]
+
+  <bb 3> [local count: 815207]:
+  _1 = *argv_36(D);
+  stderr.0_52 = stderr;
+  __fprintf_chk (stderr.0_52, 2, "usage: %s data.bin [-T threshold] [-r reps] [-t threads] [-o masks.bin]\n", _1);
+  goto <bb 96>; [100.00%]
+
+  <bb 59> [local count: 4010692]:
+
+  <bb 4> [local count: 36460831]:
+  # i_181 = PHI <prephitmp_349(67), 1(59)>
+  # o$data_176 = PHI <o$data_183(67), 0B(59)>
+  # o$T_182 = PHI <o$T_185(67), 30(59)>
+  # o$reps_10 = PHI <o$reps_187(67), 10(59)>
+  # o$out_54 = PHI <o$out_191(67), 0B(59)>
+  _139 = (long unsigned int) i_181;
+  _140 = _139 * 8;
+  _141 = argv_36(D) + _140;
+  _142 = *_141;
+  _143 = strcmp (_142, "-T");
+  _391 = i_181 + 1;
+  if (_143 == 0)
+    goto <bb 5>; [50.00%]
+  else
+    goto <bb 7>; [50.00%]
+
+  <bb 5> [local count: 18230416]:
+  if (argc_35(D) > _391)
+    goto <bb 6>; [33.00%]
+  else
+    goto <bb 7>; [67.00%]
+
+  <bb 6> [local count: 6016037]:
+  _145 = (long unsigned int) _391;
+  _146 = _145 * 8;
+  _147 = argv_36(D) + _146;
+  _148 = *_147;
+  _149 = strtol (_148, 0B, 10);
+  _150 = (int) _149;
+  _345 = i_181 + 2;
+  goto <bb 18>; [100.00%]
+
+  <bb 7> [local count: 30444794]:
+  _151 = strcmp (_142, "-r");
+  if (_151 == 0)
+    goto <bb 8>; [50.00%]
+  else
+    goto <bb 10>; [50.00%]
+
+  <bb 8> [local count: 15222397]:
+  if (argc_35(D) > _391)
+    goto <bb 9>; [33.00%]
+  else
+    goto <bb 10>; [67.00%]
+
+  <bb 9> [local count: 5023391]:
+  _153 = (long unsigned int) _391;
+  _154 = _153 * 8;
+  _155 = argv_36(D) + _154;
+  _156 = *_155;
+  _157 = strtol (_156, 0B, 10);
+  _158 = (int) _157;
+  _346 = i_181 + 2;
+  goto <bb 18>; [100.00%]
+
+  <bb 10> [local count: 25421403]:
+  _159 = strcmp (_142, "-t");
+  if (_159 == 0)
+    goto <bb 11>; [50.00%]
+  else
+    goto <bb 13>; [50.00%]
+
+  <bb 11> [local count: 12710701]:
+  if (argc_35(D) > _391)
+    goto <bb 12>; [33.00%]
+  else
+    goto <bb 13>; [67.00%]
+
+  <bb 12> [local count: 4194531]:
+  _161 = (long unsigned int) _391;
+  _162 = _161 * 8;
+  _163 = argv_36(D) + _162;
+  _164 = *_163;
+  strtol (_164, 0B, 10);
+  _347 = i_181 + 2;
+  goto <bb 18>; [100.00%]
+
+  <bb 13> [local count: 21226872]:
+  _167 = strcmp (_142, "-o");
+  if (_167 == 0)
+    goto <bb 14>; [50.00%]
+  else
+    goto <bb 16>; [50.00%]
+
+  <bb 14> [local count: 10613436]:
+  if (argc_35(D) > _391)
+    goto <bb 15>; [50.00%]
+  else
+    goto <bb 53>; [50.00%]
+
+  <bb 15> [local count: 5306718]:
+  _169 = (long unsigned int) _391;
+  _170 = _169 * 8;
+  _171 = argv_36(D) + _170;
+  _172 = *_171;
+  _348 = i_181 + 2;
+  goto <bb 18>; [100.00%]
+
+  <bb 16> [local count: 10613436]:
+  _173 = *_142;
+  if (_173 != 45)
+    goto <bb 18>; [66.00%]
+  else
+    goto <bb 95>; [34.00%]
+
+  <bb 95> [local count: 3608568]:
+
+  <bb 18> [local count: 32958397]:
+  # o$data_183 = PHI <o$data_176(6), o$data_176(9), o$data_176(12), o$data_176(15), o$data_176(95), _142(16)>
+  # o$T_185 = PHI <_150(6), o$T_182(9), o$T_182(12), o$T_182(15), o$T_182(95), o$T_182(16)>
+  # o$reps_187 = PHI <o$reps_10(6), _158(9), o$reps_10(12), o$reps_10(15), o$reps_10(95), o$reps_10(16)>
+  # o$out_191 = PHI <o$out_54(6), o$out_54(9), o$out_54(12), _172(15), o$out_54(95), o$out_54(16)>
+  # prephitmp_349 = PHI <_345(6), _346(9), _347(12), _348(15), _391(95), _391(16)>
+  if (argc_35(D) > prephitmp_349)
+    goto <bb 67>; [98.46%]
+  else
+    goto <bb 76>; [1.54%]
+
+  <bb 67> [local count: 32450140]:
+  goto <bb 4>; [100.00%]
+
+  <bb 76> [local count: 508257]:
+  # o$data_385 = PHI <o$data_183(18)>
+  # o$T_384 = PHI <o$T_185(18)>
+  # o$reps_383 = PHI <o$reps_187(18)>
+  # o$out_381 = PHI <o$out_191(18)>
+
+  <bb 19> [local count: 4010692]:
+  # o$data_72 = PHI <o$data_385(76), _387(91)>
+  # o$T_81 = PHI <o$T_384(76), o$T_386(91)>
+  # o$reps_18 = PHI <o$reps_383(76), o$reps_389(91)>
+  # o$out_58 = PHI <o$out_381(76), o$out_388(91)>
+  if (o$data_72 == 0B)
+    goto <bb 3>; [6.54%]
+  else
+    goto <bb 20>; [93.46%]
+
+  <bb 20> [local count: 3691188]:
+  f_193 = fopen (o$data_72, "rb");
+  if (f_193 == 0B)
+    goto <bb 21>; [0.04%]
+  else
+    goto <bb 22>; [99.96%]
+
+  <bb 21> [local count: 1476]:
+  stderr.1_194 = stderr;
+  __fprintf_chk (stderr.1_194, 2, "cannot open %s\n", o$data_72);
+  hdr ={v} {CLOBBER(eol)};
+  goto <bb 96>; [100.00%]
+
+  <bb 22> [local count: 3689712]:
+  _195 = __fread_alias (&hdr, 4, 4, f_193);
+  if (_195 != 4)
+    goto <bb 23>; [35.00%]
+  else
+    goto <bb 24>; [65.00%]
+
+  <bb 23> [local count: 1291399]:
+  fclose (f_193);
+  hdr ={v} {CLOBBER(eol)};
+
+  <bb 96> [local count: 1291399]:
+  goto <bb 52>; [100.00%]
+
+  <bb 24> [local count: 2398312]:
+  _196 = hdr[0];
+  _197 = hdr[1];
+  _198 = hdr[2];
+  _199 = hdr[3];
+  _200 = (long unsigned int) _196;
+  _201 = (long unsigned int) _197;
+  n_202 = _200 * _201;
+  _203 = (long unsigned int) _198;
+  _204 = (long unsigned int) _199;
+  _205 = _203 + _204;
+  total_206 = n_202 * _205;
+  _207 = malloc (total_206);
+  if (_207 == 0B)
+    goto <bb 25>; [0.04%]
+  else
+    goto <bb 26>; [99.96%]
+
+  <bb 25> [local count: 959]:
+  fclose (f_193);
+  stderr.2_208 = stderr;
+  __builtin_fwrite ("out of memory\n", 1, 14, stderr.2_208);
+  hdr ={v} {CLOBBER(eol)};
+  goto <bb 96>; [100.00%]
+
+  <bb 26> [local count: 2397353]:
+  _214 = __fread_alias (_207, 1, total_206, f_193);
+  if (total_206 != _214)
+    goto <bb 27>; [35.00%]
+  else
+    goto <bb 28>; [65.00%]
+
+  <bb 27> [local count: 839074]:
+  fclose (f_193);
+  stderr.3_218 = stderr;
+  __builtin_fwrite ("short read\n", 1, 11, stderr.3_218);
+  hdr ={v} {CLOBBER(eol)};
+  goto <bb 96>; [100.00%]
+
+  <bb 28> [local count: 1804253]:
+  _177 = MAX_EXPR <o$reps_18, 1>;
+  fclose (f_193);
+  _222 = n_202 * _203;
+  hdr ={v} {CLOBBER(eol)};
+  n_39 = _196 * _197;
+  _6 = n_202 * 4;
+  sum_41 = malloc (_6);
+  _9 = n_202 * _204;
+  mask_43 = malloc (_9);
+  _11 = (long unsigned int) _177;
+  _12 = _11 * 8;
+  bg_45 = malloc (_12);
+  th_47 = malloc (_12);
+  cm_49 = calloc (_11, 8);
+  thr_50 = o$T_81 * _198;
+
+  <bb 29> [local count: 14598061]:
+  # r_165 = PHI <r_62(62), -1(28)>
+  clock_gettime (1, &ts);
+  _88 = ts.tv_sec;
+  _89 = (double) _88;
+  _90 = ts.tv_nsec;
+  _91 = (double) _90;
+  _92 = _91 * 1.00000000000000006228159145777985641889706869278597878292e-9;
+  _93 = _89 + _92;
+  ts ={v} {CLOBBER(eol)};
+  if (n_39 > 0)
+    goto <bb 57>; [89.00%]
+  else
+    goto <bb 33>; [11.00%]
+
+  <bb 57> [local count: 12992274]:
+  _168 = (unsigned int) n_39;
+  _175 = _168 + 4294967295;
+
+  <bb 133> [local count: 12992274]:
+  if (_175 > 2)
+    goto <bb 134>; [80.00%]
+  else
+    goto <bb 135>; [20.00%]
+
+  <bb 58> [local count: 84095447]:
+
+  <bb 30> [local count: 764504067]:
+  # j.139_234 = PHI <j.139_83(66), 0(58)>
+  # s.137_210 = PHI <s.137_82(66), 0(58)>
+  _73 = (long unsigned int) j.139_234;
+  _74 = _73 * n.140_427;
+  _77 = _74 + _390;
+  _78 = _428 + _77;
+  _79 = *_78;
+  _80 = (unsigned int) _79;
+  s.137_82 = _80 + s.137_210;
+  j.139_83 = j.139_234 + 1;
+  if (j.139_83 < _425)
+    goto <bb 66>; [89.00%]
+  else
+    goto <bb 79>; [11.00%]
+
+  <bb 66> [local count: 680408621]:
+  goto <bb 30>; [100.00%]
+
+  <bb 79> [local count: 84095447]:
+  # s.137_221 = PHI <s.137_82(30)>
+
+  <bb 31> [local count: 94489266]:
+  # s.137_287 = PHI <s.137_221(79), 0(32)>
+  _85 = _390 * 4;
+  _86 = sum.138_426 + _85;
+  *_86 = s.137_287;
+  i.136_87 = i.136_232 + 1;
+  goto <bb 65>; [100.00%]
+
+  <bb 138> [local count: 10393819]:
+  .paral_data_param_430 = &.paral_data_store.142;
+  .paral_data_load.143_429 = (struct  *) .paral_data_param_430;
+  sum.138_426 = .paral_data_load.143_429->sum;
+  _425 = .paral_data_load.143_429->D.8832;
+  _424 = .paral_data_load.143_429->D.8833;
+  n.140_427 = .paral_data_load.143_429->n;
+  _428 = .paral_data_load.143_429->D.8835;
+
+  <bb 140> [local count: 10393819]:
+  #pragma omp for schedule(static)
+  for (ivtmp_432 = 0; ivtmp_432 < _424; ivtmp_432 =  + 1)
+
+  <bb 136> [local count: 94489266]:
+  # ivtmp_422 = PHI <ivtmp_419(142), ivtmp_432(140)>
+  goto <bb 32>; [100.00%]
+
+  <bb 141> [local count: 10393819]:
+  #pragma omp return(nowait)
+
+  <bb 139> [local count: 10393819]:
+  #pragma omp return
+
+  <bb 137> [local count: 10393819]:
+
+  <bb 80> [local count: 12992274]:
+  goto <bb 33>; [100.00%]
+
+  <bb 65> [local count: 84095447]:
+  #pragma omp continue (ivtmp_419, ivtmp_422)
+  goto <bb 141>; [100.00%]
+
+  <bb 142> [local count: 84095447]:
+  goto <bb 136>; [100.00%]
+
+  <bb 135> [local count: 2598455]:
+
+  <bb 126> [local count: 23622316]:
+  # i_5 = PHI <0(135), i_407(132)>
+  _358 = (long unsigned int) i_5;
+  if (_198 > 0)
+    goto <bb 127>; [89.00%]
+  else
+    goto <bb 131>; [11.00%]
+
+  <bb 127> [local count: 21023861]:
+
+  <bb 128> [local count: 191126012]:
+  # j_76 = PHI <0(127), j_401(130)>
+  # s_368 = PHI <0(127), s_400(130)>
+  _84 = (long unsigned int) j_76;
+  _231 = _84 * n_202;
+  _396 = _231 + _358;
+  _397 = _207 + _396;
+  _398 = *_397;
+  _399 = (unsigned int) _398;
+  s_400 = _399 + s_368;
+  j_401 = j_76 + 1;
+  if (j_401 < _198)
+    goto <bb 130>; [89.00%]
+  else
+    goto <bb 129>; [11.00%]
+
+  <bb 130> [local count: 170102150]:
+  goto <bb 128>; [100.00%]
+
+  <bb 129> [local count: 21023861]:
+  # s_402 = PHI <s_400(128)>
+
+  <bb 131> [local count: 23622316]:
+  # s_403 = PHI <0(126), s_402(129)>
+  _404 = _358 * 4;
+  _405 = sum_41 + _404;
+  *_405 = s_403;
+  i_407 = i_5 + 1;
+  if (n_39 > i_407)
+    goto <bb 132>; [89.00%]
+  else
+    goto <bb 80>; [11.00%]
+
+  <bb 132> [local count: 21023861]:
+  goto <bb 126>; [100.00%]
+
+  <bb 134> [local count: 10393819]:
+  _417 = (signed int) _175;
+  _420 = _417 + 1;
+  .paral_data_store.142.sum = sum_41;
+  .paral_data_store.142.D.8832 = _198;
+  .paral_data_store.142.D.8833 = _420;
+  .paral_data_store.142.n = n_202;
+  .paral_data_store.142.D.8835 = _207;
+  #pragma omp parallel num_threads(2) [child fn: main._loopfn.2 (.paral_data_store.142)]
+  goto <bb 138>; [100.00%]
+
+  <bb 32> [local count: 94489266]:
+  # ivtmp_418 = PHI <ivtmp_422(136)>
+  i.136_232 = ivtmp_418;
+  _390 = (long unsigned int) i.136_232;
+  if (_425 > 0)
+    goto <bb 58>; [89.00%]
+  else
+    goto <bb 31>; [11.00%]
+
+  <bb 33> [local count: 14598061]:
+  clock_gettime (1, &ts);
+  _66 = ts.tv_sec;
+  _67 = (double) _66;
+  _68 = ts.tv_nsec;
+  _69 = (double) _68;
+  _70 = _69 * 1.00000000000000006228159145777985641889706869278597878292e-9;
+  _71 = _67 + _70;
+  ts ={v} {CLOBBER(eol)};
+  if (_199 > 0)
+    goto <bb 55>; [89.00%]
+  else
+    goto <bb 34>; [11.00%]
+
+  <bb 34> [local count: 14598063]:
+  clock_gettime (1, &ts);
+  _110 = ts.tv_sec;
+  _111 = (double) _110;
+  _112 = ts.tv_nsec;
+  _113 = (double) _112;
+  _114 = _113 * 1.00000000000000006228159145777985641889706869278597878292e-9;
+  _115 = _111 + _114;
+  ts ={v} {CLOBBER(eol)};
+  if (r_165 != -1)
+    goto <bb 40>; [77.53%]
+  else
+    goto <bb 41>; [22.47%]
+
+  <bb 55> [local count: 12992274]:
+  if (n_39 > 0)
+    goto <bb 93>; [89.00%]
+  else
+    goto <bb 85>; [11.00%]
+
+  <bb 93> [local count: 11563124]:
+  _294 = (unsigned int) _199;
+  _293 = _294 + 4294967295;
+
+  <bb 116> [local count: 11563124]:
+  if (_293 > 2)
+    goto <bb 117>; [80.00%]
+  else
+    goto <bb 118>; [20.00%]
+
+  <bb 117> [local count: 9250499]:
+  _94 = (signed int) _293;
+  _57 = _94 + 1;
+  .paral_data_store.134.n = n_39;
+  .paral_data_store.134.D.8812 = _222;
+  .paral_data_store.134.sum = sum_41;
+  .paral_data_store.134.D.8814 = _198;
+  .paral_data_store.134.mask = mask_43;
+  .paral_data_store.134.D.8816 = _57;
+  .paral_data_store.134.n = n_202;
+  .paral_data_store.134.thr = thr_50;
+  .paral_data_store.134.D.8819 = _207;
+  #pragma omp parallel num_threads(2) [child fn: main._loopfn.1 (.paral_data_store.134)]
+  goto <bb 121>; [100.00%]
+
+  <bb 35> [local count: 84095458]:
+  # ivtmp_64 = PHI <ivtmp_31(119)>
+  k.125_166 = ivtmp_64;
+  _16 = (long unsigned int) k.125_166;
+  _17 = _16 * n.126_19;
+  goto <bb 37>; [100.00%]
+
+  <bb 124> [local count: 9250501]:
+  #pragma omp return(nowait)
+
+  <bb 122> [local count: 9250501]:
+  #pragma omp return
+
+  <bb 120> [local count: 9250501]:
+
+  <bb 94> [local count: 11563126]:
+
+  <bb 85> [local count: 12992276]:
+  goto <bb 34>; [100.00%]
+
+  <bb 63> [local count: 74844959]:
+  #pragma omp continue (ivtmp_59, ivtmp_31)
+  goto <bb 124>; [100.00%]
+
+  <bb 125> [local count: 74844959]:
+  goto <bb 119>; [100.00%]
+
+  <bb 118> [local count: 2312625]:
+
+  <bb 109> [local count: 21023864]:
+  # k_284 = PHI <0(118), k_138(115)>
+  _281 = (long unsigned int) k_284;
+  _280 = _281 * n_202;
+
+  <bb 110> [local count: 191126041]:
+  # i_279 = PHI <0(109), i_179(113)>
+  _273 = (sizetype) i_279;
+  _272 = _280 + _273;
+  _271 = _272 + _222;
+  _270 = _207 + _271;
+  _266 = *_270;
+  _264 = (int) _266;
+  _237 = _264 * _198;
+  _233 = _273 * 4;
+  _229 = sum_41 + _233;
+  _228 = *_229;
+  _227 = (int) _228;
+  d_224 = _237 - _227;
+  if (d_224 < 0)
+    goto <bb 111>; [41.00%]
+  else
+    goto <bb 112>; [59.00%]
+
+  <bb 111> [local count: 78361676]:
+  d_220 = _227 - _237;
+
+  <bb 112> [local count: 191126041]:
+  # d_192 = PHI <d_224(110), d_220(111)>
+  _190 = thr_50 < d_192;
+  _189 = (unsigned char) _190;
+  _188 = -_189;
+  _186 = mask_43 + _272;
+  *_186 = _188;
+  i_179 = i_279 + 1;
+  if (n_39 > i_179)
+    goto <bb 113>; [89.00%]
+  else
+    goto <bb 114>; [11.00%]
+
+  <bb 113> [local count: 170102177]:
+  goto <bb 110>; [100.00%]
+
+  <bb 114> [local count: 21023864]:
+  k_138 = k_284 + 1;
+  if (k_138 < _199)
+    goto <bb 115>; [89.00%]
+  else
+    goto <bb 94>; [11.00%]
+
+  <bb 115> [local count: 18711239]:
+  goto <bb 109>; [100.00%]
+
+  <bb 37> [local count: 764504185]:
+  # i.127_180 = PHI <i.127_109(64), 0(35)>
+  _95 = (sizetype) i.127_180;
+  _51 = _17 + _95;
+  _38 = _51 + _15;
+  _96 = _14 + _38;
+  _97 = *_96;
+  _98 = (int) _97;
+  _99 = _98 * _13;
+  _100 = _95 * 4;
+  _101 = sum.128_8 + _100;
+  _102 = *_101;
+  _103 = (int) _102;
+  d.129_104 = _99 - _103;
+  if (d.129_104 < 0)
+    goto <bb 38>; [41.00%]
+  else
+    goto <bb 39>; [59.00%]
+
+  <bb 38> [local count: 313446713]:
+  d.129_105 = _103 - _99;
+
+  <bb 39> [local count: 764504185]:
+  # d.129_106 = PHI <d.129_104(37), d.129_105(38)>
+  _288 = thr.130_7 < d.129_106;
+  _216 = (unsigned char) _288;
+  _137 = -_216;
+  _107 = mask.131_4 + _51;
+  *_107 = _137;
+  i.127_109 = i.127_180 + 1;
+  if (n.132_3 > i.127_109)
+    goto <bb 64>; [89.00%]
+  else
+    goto <bb 87>; [11.00%]
+
+  <bb 87> [local count: 84095460]:
+  k.125_63 = k.125_166 + 1;
+  goto <bb 63>; [100.00%]
+
+  <bb 121> [local count: 9250499]:
+  .paral_data_param_144 = &.paral_data_store.134;
+  .paral_data_load.135_343 = (struct  *) .paral_data_param_144;
+  n.132_3 = .paral_data_load.135_343->n;
+  _15 = .paral_data_load.135_343->D.8812;
+  sum.128_8 = .paral_data_load.135_343->sum;
+  _13 = .paral_data_load.135_343->D.8814;
+  mask.131_4 = .paral_data_load.135_343->mask;
+  _27 = .paral_data_load.135_343->D.8816;
+  n.126_19 = .paral_data_load.135_343->n;
+  thr.130_7 = .paral_data_load.135_343->thr;
+  _14 = .paral_data_load.135_343->D.8819;
+
+  <bb 123> [local count: 9250499]:
+  #pragma omp for schedule(static)
+  for (ivtmp_152 = 0; ivtmp_152 < _27; ivtmp_152 =  + 1)
+
+  <bb 119> [local count: 84095460]:
+  # ivtmp_31 = PHI <ivtmp_59(125), ivtmp_152(123)>
+  goto <bb 35>; [100.00%]
+
+  <bb 64> [local count: 680408725]:
+  goto <bb 37>; [100.00%]
+
+  <bb 40> [local count: 11317878]:
+  _20 = (long unsigned int) r_165;
+  _21 = _20 * 8;
+  _22 = bg_45 + _21;
+  _23 = _71 - _93;
+  *_22 = _23;
+  _24 = th_47 + _21;
+  _25 = _115 - _71;
+  *_24 = _25;
+
+  <bb 41> [local count: 14598063]:
+  r_62 = r_165 + 1;
+  if (r_62 < _177)
+    goto <bb 62>; [89.00%]
+  else
+    goto <bb 42>; [11.00%]
+
+  <bb 62> [local count: 12992276]:
+  goto <bb 29>; [100.00%]
+
+  <bb 42> [local count: 1804255]:
+  if (_9 != 0)
+    goto <bb 54>; [89.00%]
+  else
+    goto <bb 44>; [11.00%]
+
+  <bb 54> [local count: 1605787]:
+
+  <bb 43> [local count: 14598061]:
+  # i_209 = PHI <i_123(61), 0(54)>
+  # c_211 = PHI <c_122(61), 0(54)>
+  _117 = mask_43 + i_209;
+  _118 = *_117;
+  _119 = _118 == 255;
+  _120 = (long long int) _119;
+  c_122 = _120 + c_211;
+  i_123 = i_209 + 1;
+  if (_9 > i_123)
+    goto <bb 61>; [89.00%]
+  else
+    goto <bb 89>; [11.00%]
+
+  <bb 89> [local count: 1605787]:
+  # c_26 = PHI <c_122(43)>
+  goto <bb 44>; [100.00%]
+
+  <bb 61> [local count: 12992274]:
+  goto <bb 43>; [100.00%]
+
+  <bb 44> [local count: 1804255]:
+  # c_212 = PHI <c_26(89), 0(42)>
+  if (o$out_58 != 0B)
+    goto <bb 45>; [53.47%]
+  else
+    goto <bb 49>; [46.53%]
+
+  <bb 45> [local count: 964735]:
+  f_225 = fopen (o$out_58, "wb");
+  if (f_225 == 0B)
+    goto <bb 46>; [0.04%]
+  else
+    goto <bb 47>; [99.96%]
+
+  <bb 46> [local count: 386]:
+  stderr.5_226 = stderr;
+  __fprintf_chk (stderr.5_226, 2, "cannot write %s\n", o$out_58);
+  goto <bb 48>; [100.00%]
+
+  <bb 47> [local count: 964349]:
+  hdr[0] = _196;
+  hdr[1] = _197;
+  hdr[2] = _199;
+  fwrite (&hdr, 4, 3, f_225);
+  fwrite (mask_43, 1, _9, f_225);
+  fclose (f_225);
+
+  <bb 48> [local count: 964735]:
+  hdr ={v} {CLOBBER(eol)};
+
+  <bb 49> [local count: 1804255]:
+  comp_235 = malloc (_12);
+  tot_236 = malloc (_12);
+  _376 = (unsigned int) _177;
+  _375 = _376 + 4294967295;
+
+  <bb 99> [local count: 1804255]:
+  if (_375 > 198)
+    goto <bb 100>; [80.00%]
+  else
+    goto <bb 101>; [20.00%]
+
+  <bb 100> [local count: 1443404]:
+  _354 = (signed int) _375;
+  _351 = _354 + 1;
+  .paral_data_store.123.D.8791 = _351;
+  .paral_data_store.123.comp = comp_235;
+  .paral_data_store.123.tot = tot_236;
+  .paral_data_store.123.bg = bg_45;
+  .paral_data_store.123.th = th_47;
+  .paral_data_store.123.cm = cm_49;
+  #pragma omp parallel num_threads(2) [child fn: main._loopfn.0 (.paral_data_store.123)]
+  goto <bb 104>; [100.00%]
+
+  <bb 50> [local count: 11678449]:
+  # ivtmp_353 = PHI <ivtmp_342(102)>
+  i.116_37 = ivtmp_353;
+  _238 = (long unsigned int) i.116_37;
+  _239 = _238 * 8;
+  _240 = bg.117_339 + _239;
+  _241 = *_240;
+  _242 = th.118_338 + _239;
+  _243 = *_242;
+  _244 = comp.119_337 + _239;
+  _245 = _241 + _243;
+  *_244 = _245;
+  _246 = cm.120_336 + _239;
+  _247 = *_246;
+  _248 = tot.121_335 + _239;
+  _249 = _245 + _247;
+  *_248 = _249;
+  i.116_250 = i.116_37 + 1;
+  goto <bb 60>; [100.00%]
+
+  <bb 104> [local count: 1443404]:
+  .paral_data_param_333 = &.paral_data_store.123;
+  .paral_data_load.124_334 = (struct  *) .paral_data_param_333;
+  _340 = .paral_data_load.124_334->D.8791;
+  comp.119_337 = .paral_data_load.124_334->comp;
+  tot.121_335 = .paral_data_load.124_334->tot;
+  bg.117_339 = .paral_data_load.124_334->bg;
+  th.118_338 = .paral_data_load.124_334->th;
+  cm.120_336 = .paral_data_load.124_334->cm;
+
+  <bb 106> [local count: 1443404]:
+  #pragma omp for schedule(static)
+  for (ivtmp_330 = 0; ivtmp_330 < _340; ivtmp_330 =  + 1)
+
+  <bb 102> [local count: 11678449]:
+  # ivtmp_342 = PHI <ivtmp_352(108), ivtmp_330(106)>
+  goto <bb 50>; [100.00%]
+
+  <bb 60> [local count: 10393819]:
+  #pragma omp continue (ivtmp_352, ivtmp_342)
+  goto <bb 107>; [100.00%]
+
+  <bb 108> [local count: 10393819]:
+  goto <bb 102>; [100.00%]
+
+  <bb 101> [local count: 360851]:
+
+  <bb 97> [local count: 2919612]:
+  # i_374 = PHI <0(101), i_355(98)>
+  _372 = (long unsigned int) i_374;
+  _371 = _372 * 8;
+  _370 = bg_45 + _371;
+  _369 = *_370;
+  _366 = th_47 + _371;
+  _365 = *_366;
+  _364 = comp_235 + _371;
+  _363 = _369 + _365;
+  *_364 = _363;
+  _361 = cm_49 + _371;
+  _360 = *_361;
+  _359 = tot_236 + _371;
+  _357 = _363 + _360;
+  *_359 = _357;
+  i_355 = i_374 + 1;
+  if (_177 > i_355)
+    goto <bb 98>; [89.00%]
+  else
+    goto <bb 51>; [11.00%]
+
+  <bb 98> [local count: 2598455]:
+  goto <bb 97>; [100.00%]
+
+  <bb 107> [local count: 1284629]:
+  #pragma omp return(nowait)
+
+  <bb 105> [local count: 1284629]:
+  #pragma omp return
+
+  <bb 103> [local count: 1284629]:
+
+  <bb 51> [local count: 1804255]:
+  mean_std (bg_45, _177, &bgm, &bgs);
+  mean_std (th_47, _177, &thm, &ths);
+  mean_std (comp_235, _177, &cpm, &cps);
+  mean_std (cm_49, _177, &cmm, &cms);
+  mean_std (tot_236, _177, &tom, &tos);
+  tos.6_251 = tos;
+  tom.7_252 = tom;
+  cmm.8_253 = cmm;
+  cps.9_254 = cps;
+  cpm.10_255 = cpm;
+  ths.11_256 = ths;
+  thm.12_257 = thm;
+  bgs.13_258 = bgs;
+  bgm.14_259 = bgm;
+  __printf_chk (2, "%s,%d,%d,%d,%d,%d,%d,%d,%.9f,%.9f,%.9f,%.9f,%.9f,%.9f,%.9f,%.9f,%.9f,%lld\n", "auto_par", 2, _196, _197, _198, _199, o$T_81, _177, bgm.14_259, bgs.13_258, thm.12_257, ths.11_256, cpm.10_255, cps.9_254, cmm.8_253, tom.7_252, tos.6_251, c_212);
+  stderr.24_260 = stderr;
+  __fprintf_chk (stderr.24_260, 2, "[%s] workers=%d  %dx%d  M=%d K=%d T=%d  reps=%d\n  background : %.6f s (+-%.6f)\n  threshold  : %.6f s (+-%.6f)\n  compute    : %.6f s (+-%.6f)\n  comm       : %.6f s\n  total      : %.6f s (+-%.6f)\n  foreground pixels (all test frames): %lld\n", "auto_par", 2, _196, _197, _198, _199, o$T_81, _177, bgm.14_259, bgs.13_258, thm.12_257, ths.11_256, cpm.10_255, cps.9_254, cmm.8_253, tom.7_252, tos.6_251, c_212);
+  free (comp_235);
+  free (tot_236);
+  bgm ={v} {CLOBBER(eol)};
+  bgs ={v} {CLOBBER(eol)};
+  thm ={v} {CLOBBER(eol)};
+  ths ={v} {CLOBBER(eol)};
+  cpm ={v} {CLOBBER(eol)};
+  cps ={v} {CLOBBER(eol)};
+  cmm ={v} {CLOBBER(eol)};
+  cms ={v} {CLOBBER(eol)};
+  tom ={v} {CLOBBER(eol)};
+  tos ={v} {CLOBBER(eol)};
+
+  <bb 52> [local count: 4506397]:
+  # _28 = PHI <1(96), 0(51)>
+  d ={v} {CLOBBER(eol)};
+  return _28;
+
+  <bb 53> [local count: 5306718]:
+  _75 = *_142;
+  if (_75 != 45)
+    goto <bb 91>; [66.00%]
+  else
+    goto <bb 95>; [34.00%]
+
+  <bb 91> [local count: 3502434]:
+  # o$reps_389 = PHI <o$reps_10(53)>
+  # o$out_388 = PHI <o$out_54(53)>
+  # _387 = PHI <_142(53)>
+  # o$T_386 = PHI <o$T_182(53)>
+  goto <bb 19>; [100.00%]
+
+}
+
+
+
+;; Function main._loopfn.2 (main._loopfn.2, funcdef_no=69, decl_uid=8838, cgraph_uid=96, symbol_order=96)
+
+void main._loopfn.2 (void * .paral_data_param)
+{
+  int j.139;
+  uint32_t s.137;
+  signed int tt.145;
+  signed int q.144;
+  size_t n.140;
+  uint32_t * sum.138;
+  int _5;
+  signed int _6;
+  void * _8;
+  int _9;
+  int _10;
+  signed int _11;
+  signed int _12;
+  signed int _13;
+  signed int ivtmp_15;
+  signed int ivtmp_16;
+  long unsigned int _19;
+  long unsigned int _22;
+  uint32_t * _23;
+  long unsigned int _29;
+  long unsigned int _30;
+  long unsigned int _31;
+  const uint8_t * _32;
+  unsigned char _33;
+  unsigned int _34;
+
+  <bb 2> [local count: 10393819]:
+  sum.138_4 = MEM[(struct  *).paral_data_param_1(D)].sum;
+  _5 = MEM[(struct  *).paral_data_param_1(D)].D.8832;
+  _6 = MEM[(struct  *).paral_data_param_1(D)].D.8833;
+  n.140_7 = MEM[(struct  *).paral_data_param_1(D)].n;
+  _8 = MEM[(struct  *).paral_data_param_1(D)].D.8835;
+  _9 = __builtin_omp_get_num_threads ();
+  _10 = __builtin_omp_get_thread_num ();
+  q.144_40 = _6 / _9;
+  tt.145_41 = _6 % _9;
+  if (_10 < tt.145_41)
+    goto <bb 8>; [25.00%]
+  else
+    goto <bb 3>; [75.00%]
+
+  <bb 3> [local count: 10393819]:
+  # q.144_37 = PHI <q.144_44(8), q.144_40(2)>
+  # tt.145_38 = PHI <0(8), tt.145_41(2)>
+  _11 = _10 * q.144_37;
+  _12 = _11 + tt.145_38;
+  _13 = _12 + q.144_37;
+  if (_12 >= _13)
+    goto <bb 7>; [0.00%]
+  else
+    goto <bb 9>; [100.00%]
+
+  <bb 9> [local count: 10393819]:
+
+  <bb 4> [local count: 94489266]:
+  # ivtmp_15 = PHI <ivtmp_16(11), _12(9)>
+  _19 = (long unsigned int) ivtmp_15;
+  if (_5 > 0)
+    goto <bb 10>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 5> [local count: 94489266]:
+  # s.137_20 = PHI <s.137_36(13), 0(4)>
+  _22 = _19 * 4;
+  _23 = sum.138_4 + _22;
+  *_23 = s.137_20;
+  ivtmp_16 = ivtmp_15 + 1;
+  if (_13 > ivtmp_16)
+    goto <bb 11>; [100.00%]
+  else
+    goto <bb 14>; [100.00%]
+
+  <bb 11> [local count: 94489266]:
+  goto <bb 4>; [100.00%]
+
+  <bb 10> [local count: 84095447]:
+
+  <bb 6> [local count: 764504067]:
+  # j.139_25 = PHI <j.139_26(12), 0(10)>
+  # s.137_27 = PHI <s.137_28(12), 0(10)>
+  _29 = (long unsigned int) j.139_25;
+  _30 = n.140_7 * _29;
+  _31 = _19 + _30;
+  _32 = _8 + _31;
+  _33 = *_32;
+  _34 = (unsigned int) _33;
+  s.137_28 = s.137_27 + _34;
+  j.139_26 = j.139_25 + 1;
+  if (_5 > j.139_26)
+    goto <bb 12>; [89.00%]
+  else
+    goto <bb 13>; [11.00%]
+
+  <bb 13> [local count: 84095447]:
+  # s.137_36 = PHI <s.137_28(6)>
+  goto <bb 5>; [100.00%]
+
+  <bb 12> [local count: 680408620]:
+  goto <bb 6>; [100.00%]
+
+  <bb 14> [local count: 94489266]:
+
+  <bb 7> [local count: 94489266]:
+  return;
+
+  <bb 8> [local count: 10393819]:
+  q.144_44 = q.144_40 + 1;
+  goto <bb 3>; [100.00%]
+
+}
+
+
+
+;; Function main._loopfn.0 (main._loopfn.0, funcdef_no=67, decl_uid=8799, cgraph_uid=99, symbol_order=99)
+
+void main._loopfn.0 (void * .paral_data_param)
+{
+  signed int tt.147;
+  signed int q.146;
+  double * cm.120;
+  double * th.118;
+  double * bg.117;
+  double * tot.121;
+  double * comp.119;
+  signed int _4;
+  int _10;
+  int _11;
+  signed int _12;
+  signed int _13;
+  signed int _14;
+  signed int ivtmp_16;
+  signed int ivtmp_17;
+  long unsigned int _20;
+  long unsigned int _21;
+  const double * _22;
+  double _23;
+  const double * _24;
+  double _25;
+  double * _26;
+  double _27;
+  const double * _28;
+  double _29;
+  double * _30;
+  double _31;
+
+  <bb 2> [local count: 1443404]:
+  _4 = MEM[(struct  *).paral_data_param_1(D)].D.8791;
+  comp.119_5 = MEM[(struct  *).paral_data_param_1(D)].comp;
+  tot.121_6 = MEM[(struct  *).paral_data_param_1(D)].tot;
+  bg.117_7 = MEM[(struct  *).paral_data_param_1(D)].bg;
+  th.118_8 = MEM[(struct  *).paral_data_param_1(D)].th;
+  cm.120_9 = MEM[(struct  *).paral_data_param_1(D)].cm;
+  _10 = __builtin_omp_get_num_threads ();
+  _11 = __builtin_omp_get_thread_num ();
+  q.146_38 = _4 / _10;
+  tt.147_39 = _4 % _10;
+  if (_11 < tt.147_39)
+    goto <bb 6>; [25.00%]
+  else
+    goto <bb 3>; [75.00%]
+
+  <bb 3> [local count: 1443404]:
+  # q.146_35 = PHI <q.146_43(6), q.146_38(2)>
+  # tt.147_36 = PHI <0(6), tt.147_39(2)>
+  _12 = _11 * q.146_35;
+  _13 = _12 + tt.147_36;
+  _14 = _13 + q.146_35;
+  if (_13 >= _14)
+    goto <bb 5>; [0.00%]
+  else
+    goto <bb 7>; [100.00%]
+
+  <bb 7> [local count: 1443404]:
+
+  <bb 4> [local count: 11678449]:
+  # ivtmp_16 = PHI <ivtmp_17(8), _13(7)>
+  _20 = (long unsigned int) ivtmp_16;
+  _21 = _20 * 8;
+  _22 = bg.117_7 + _21;
+  _23 = *_22;
+  _24 = th.118_8 + _21;
+  _25 = *_24;
+  _26 = comp.119_5 + _21;
+  _27 = _23 + _25;
+  *_26 = _27;
+  _28 = cm.120_9 + _21;
+  _29 = *_28;
+  _30 = tot.121_6 + _21;
+  _31 = _27 + _29;
+  *_30 = _31;
+  ivtmp_17 = ivtmp_16 + 1;
+  if (_14 > ivtmp_17)
+    goto <bb 8>; [100.00%]
+  else
+    goto <bb 9>; [100.00%]
+
+  <bb 8> [local count: 11678449]:
+  goto <bb 4>; [100.00%]
+
+  <bb 9> [local count: 11678449]:
+
+  <bb 5> [local count: 11678449]:
+  return;
+
+  <bb 6> [local count: 1443404]:
+  q.146_43 = q.146_38 + 1;
+  goto <bb 3>; [100.00%]
+
+}
+
+
+
+;; Function main._loopfn.1 (main._loopfn.1, funcdef_no=68, decl_uid=8822, cgraph_uid=100, symbol_order=100)
+
+void main._loopfn.1 (void * .paral_data_param)
+{
+  int32_t d.129;
+  int i.127;
+  signed int tt.149;
+  signed int q.148;
+  const int32_t thr.130;
+  size_t n.126;
+  uint8_t * mask.131;
+  uint32_t * sum.128;
+  int n.132;
+  long unsigned int _5;
+  int _7;
+  signed int _9;
+  void * _12;
+  int _13;
+  int _14;
+  signed int _15;
+  signed int _16;
+  signed int _17;
+  signed int ivtmp_19;
+  signed int ivtmp_20;
+  long unsigned int _23;
+  long unsigned int _24;
+  sizetype _27;
+  long unsigned int _28;
+  long unsigned int _29;
+  const uint8_t * _30;
+  unsigned char _31;
+  int _32;
+  int _33;
+  long unsigned int _34;
+  const uint32_t * _35;
+  unsigned int _36;
+  int _37;
+  _Bool _41;
+  unsigned char _42;
+  unsigned char _43;
+  uint8_t * _44;
+
+  <bb 2> [local count: 9250499]:
+  n.132_4 = MEM[(struct  *).paral_data_param_1(D)].n;
+  _5 = MEM[(struct  *).paral_data_param_1(D)].D.8812;
+  sum.128_6 = MEM[(struct  *).paral_data_param_1(D)].sum;
+  _7 = MEM[(struct  *).paral_data_param_1(D)].D.8814;
+  mask.131_8 = MEM[(struct  *).paral_data_param_1(D)].mask;
+  _9 = MEM[(struct  *).paral_data_param_1(D)].D.8816;
+  n.126_10 = MEM[(struct  *).paral_data_param_1(D)].n;
+  thr.130_11 = MEM[(struct  *).paral_data_param_1(D)].thr;
+  _12 = MEM[(struct  *).paral_data_param_1(D)].D.8819;
+  _13 = __builtin_omp_get_num_threads ();
+  _14 = __builtin_omp_get_thread_num ();
+  q.148_52 = _9 / _13;
+  tt.149_53 = _9 % _13;
+  if (_14 < tt.149_53)
+    goto <bb 10>; [25.00%]
+  else
+    goto <bb 3>; [75.00%]
+
+  <bb 3> [local count: 9250499]:
+  # q.148_49 = PHI <q.148_56(10), q.148_52(2)>
+  # tt.149_50 = PHI <0(10), tt.149_53(2)>
+  _15 = _14 * q.148_49;
+  _16 = _15 + tt.149_50;
+  _17 = _16 + q.148_49;
+  if (_16 >= _17)
+    goto <bb 9>; [0.00%]
+  else
+    goto <bb 11>; [100.00%]
+
+  <bb 11> [local count: 9250499]:
+
+  <bb 4> [local count: 84095460]:
+  # ivtmp_19 = PHI <ivtmp_20(12), _16(11)>
+  _23 = (long unsigned int) ivtmp_19;
+  _24 = n.126_10 * _23;
+
+  <bb 5> [local count: 764504185]:
+  # i.127_25 = PHI <i.127_26(13), 0(4)>
+  _27 = (sizetype) i.127_25;
+  _28 = _24 + _27;
+  _29 = _5 + _28;
+  _30 = _12 + _29;
+  _31 = *_30;
+  _32 = (int) _31;
+  _33 = _7 * _32;
+  _34 = _27 * 4;
+  _35 = sum.128_6 + _34;
+  _36 = *_35;
+  _37 = (int) _36;
+  d.129_38 = _33 - _37;
+  if (d.129_38 < 0)
+    goto <bb 8>; [41.00%]
+  else
+    goto <bb 6>; [59.00%]
+
+  <bb 6> [local count: 764504185]:
+  # d.129_39 = PHI <d.129_38(5), d.129_40(8)>
+  _41 = thr.130_11 < d.129_39;
+  _42 = (unsigned char) _41;
+  _43 = -_42;
+  _44 = mask.131_8 + _28;
+  *_44 = _43;
+  i.127_26 = i.127_25 + 1;
+  if (n.132_4 > i.127_26)
+    goto <bb 13>; [89.00%]
+  else
+    goto <bb 7>; [11.00%]
+
+  <bb 13> [local count: 680408725]:
+  goto <bb 5>; [100.00%]
+
+  <bb 7> [local count: 84095460]:
+  ivtmp_20 = ivtmp_19 + 1;
+  if (_17 > ivtmp_20)
+    goto <bb 12>; [100.00%]
+  else
+    goto <bb 14>; [100.00%]
+
+  <bb 12> [local count: 84095460]:
+  goto <bb 4>; [100.00%]
+
+  <bb 8> [local count: 313446713]:
+  d.129_40 = _37 - _33;
+  goto <bb 6>; [100.00%]
+
+  <bb 14> [local count: 84095460]:
+
+  <bb 9> [local count: 84095460]:
+  return;
+
+  <bb 10> [local count: 9250499]:
+  q.148_56 = q.148_52 + 1;
+  goto <bb 3>; [100.00%]
+
+}
+
+

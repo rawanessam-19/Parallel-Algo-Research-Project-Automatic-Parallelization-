@@ -1,0 +1,20 @@
+[openmp] workers=8  1280x960  M=50 K=100 T=30  reps=50
+  background : 0.022435 s (+-0.001487)
+  threshold  : 0.010587 s (+-0.000265)
+  compute    : 0.033023 s (+-0.001525)
+  comm       : 0.000000 s
+  total      : 0.033023 s (+-0.001525)
+  foreground pixels (all test frames): 1700799
+
+ Performance counter stats for 'bin/openmp data/highway_x4.bin -r 50 -t 8':
+
+          13609.90 msec task-clock:u                     #    5.105 CPUs utilized             
+                 0      context-switches:u               #    0.000 /sec                      
+                 0      cpu-migrations:u                 #    0.000 /sec                      
+
+       2.665744669 seconds time elapsed
+
+      13.373405000 seconds user
+       0.245892000 seconds sys
+
+

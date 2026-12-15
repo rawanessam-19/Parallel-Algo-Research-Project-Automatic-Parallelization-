@@ -1,0 +1,25 @@
+[sequential] loaded data/highway_x1.bin in 0.525 s
+[sequential] workers=1  320x240  M=100 K=1000 T=30  reps=100
+  background : 0.008105 s (+-0.000254)
+  threshold  : 0.065724 s (+-0.000880)
+  compute    : 0.073830 s (+-0.000916)
+  comm       : 0.000000 s
+  total      : 0.073830 s (+-0.000916)
+  foreground pixels (all test frames): 5691803
+
+ Performance counter stats for 'bin/sequential_prof data/highway_x1.bin -r 100':
+
+           7670.73 msec task-clock:u                     #    0.942 CPUs utilized             
+       32263944709      cycles:u                         #    4.206 GHz                       
+      113842454192      instructions:u                   #    3.53  insn per cycle            
+        3165938035      cache-references:u               #  412.730 M/sec                     
+         496920339      cache-misses:u                   #   15.70% of all cache refs         
+       24134698291      L1-dcache-loads:u                #    3.146 G/sec                     
+        1545717268      L1-dcache-load-misses:u          #    6.40% of all L1-dcache accesses 
+
+       8.141670753 seconds time elapsed
+
+       7.439341000 seconds user
+       0.213683000 seconds sys
+
+

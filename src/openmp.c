@@ -58,12 +58,14 @@ int main(int argc, char **argv) {
     double *th = (double *)malloc(sizeof(double) * o.reps);
     double *cm = (double *)calloc(o.reps, sizeof(double));
 
+    /* Timed with now_s() (QueryPerformanceCounter / clock_gettime), the same
+     * clock as every other version, so the numbers are directly comparable. */
     for (int r = -1; r < o.reps; r++) {
-        double a = omp_get_wtime();
+        double a = now_s();
         estimate_background(d.train, d.M, n, sum);
-        double b = omp_get_wtime();
+        double b = now_s();
         classify(d.test, d.K, n, sum, d.M, o.T, mask);
-        double c = omp_get_wtime();
+        double c = now_s();
         if (r >= 0) { bg[r] = b - a; th[r] = c - b; }
     }
 

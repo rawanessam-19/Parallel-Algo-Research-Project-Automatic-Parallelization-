@@ -1,15 +1,17 @@
-# Generated binary output masks
-results/masks/*.bin
-# Generated binaries and build outputs
-*.exe
-*.bin
+# build outputs and generated data
 bin/
 build/
 data/
+*.exe
+*.o
+gmon.out
 
-# Generated benchmark masks
+# large generated mask files
 results/masks/
-results/c_masks/
 
-# Local editor settings
+# LaTeX intermediates
+paper/*.aux
+paper/*.log
+paper/*.out
+
 .vscode/

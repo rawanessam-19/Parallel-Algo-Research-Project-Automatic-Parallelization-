@@ -33,7 +33,7 @@
   #define EXE    ""
   #define NULLDEV "/dev/null"
   #define MKMASKS "mkdir -p results/masks"
-  #define MPIRUN "mpirun --oversubscribe -np"
+  #define MPIRUN "mpirun --allow-run-as-root --oversubscribe --bind-to core -np"
 #endif
 
 #define MAXJOBS 64
@@ -60,10 +60,13 @@ static void add_job(const char *name, const char *cmd, int workers, int omp_env)
 
 /* run a job; returns 1 and fills `line` with the CSV line the program printed on stdout */
 static int run_job(const Job *j, int reps, int write_mask, char *line, size_t linelen) {
-    char full[1024], buf[2048], num[16];
+    char full[1200], buf[2048], num[16];
     FILE *p;
     line[0] = 0;
-    if (j->omp_env > 0) { snprintf(num, sizeof num, "%d", j->omp_env); SETENV("OMP_NUM_THREADS", num); }
+    /* Always set OMP_NUM_THREADS, otherwise the value of the previous job leaks
+     * into the next one (e.g. the sequential runs after an auto_parallel run). */
+    snprintf(num, sizeof num, "%d", j->omp_env > 0 ? j->omp_env : 1);
+    SETENV("OMP_NUM_THREADS", num);
     if (write_mask)
         snprintf(full, sizeof full, "%s -r %d -o " MASKS "%s.bin 2>" NULLDEV, j->cmd, reps, j->name);
     else
@@ -104,7 +107,7 @@ int main(int argc, char **argv) {
         else if (!strcmp(argv[i], "-T") && i + 1 < argc) T = atoi(argv[++i]);
     }
     if (reps < 1) reps = 1;
-    system(MKMASKS);
+    if (system(MKMASKS) != 0) { /* folder may already exist */ }
 
     /* ---- list the jobs that can run (missing executables are skipped) ---- */
     snprintf(path, sizeof path, BIN "sequential" EXE);
@@ -139,8 +142,16 @@ int main(int argc, char **argv) {
             add_job(name, cmd, th[i], 0);
         }
     }
-    snprintf(path, sizeof path, BIN "ispc_bin" EXE);
+    snprintf(path, sizeof path, BIN "ispc" EXE);
     if (exists(path)) { snprintf(cmd, sizeof cmd, "%s %s -T %d", path, data, T); add_job("ispc", cmd, 1, 0); }
+    for (i = 0; i < nth; i++) {
+        snprintf(path, sizeof path, BIN "ispc_omp" EXE);
+        if (th[i] > 1 && exists(path)) {
+            snprintf(cmd, sizeof cmd, "%s %s -t %d -T %d", path, data, th[i], T);
+            snprintf(name, sizeof name, "ispc_omp_%d", th[i]);
+            add_job(name, cmd, th[i], 0);
+        }
+    }
 
     printf("%d versions found\n", njobs);
 
@@ -177,7 +188,9 @@ int main(int argc, char **argv) {
     printf("\n=== timing (%d reps each) ===\n", reps);
     for (i = 0; i < njobs; i++) {
         if (run_job(&jobs[i], reps, 0, line, sizeof line)) {
-            fputs(line, csv);
+            /* replace the program's own impl label by the job name, so every
+             * row is unique (e.g. openmp_2 instead of openmp) */
+            fprintf(csv, "%s%s", jobs[i].name, strchr(line, ','));
             jobs[i].total = field(line, 15);          /* total_mean */
             printf("ok   %-20s total %.6f s\n", jobs[i].name, jobs[i].total);
         } else printf("FAIL %s  (run it by hand to see the error)\n", jobs[i].name);

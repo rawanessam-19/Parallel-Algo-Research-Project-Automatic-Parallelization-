@@ -14,6 +14,9 @@
 #endif
 
 /* Stage 1: per-pixel sum over the M training frames (integer, exact). */
+#ifndef INTERCHANGE
+/* Original loop order: pixel loop outside, frame loop inside.
+ * The inner loop walks memory with stride n (one frame apart). */
 static void estimate_background(const uint8_t *__restrict train, int M, int n,
                                 uint32_t *__restrict sum) {
     for (int i = 0; i < n; i++) {
@@ -22,6 +25,19 @@ static void estimate_background(const uint8_t *__restrict train, int M, int n,
         sum[i] = s;
     }
 }
+#else
+/* Interchanged loop order (-DINTERCHANGE): frame loop outside, pixel loop
+ * inside. The inner loop is now unit-stride, so it vectorizes, and every
+ * iteration still writes a different sum[i], so it stays parallel. */
+static void estimate_background(const uint8_t *__restrict train, int M, int n,
+                                uint32_t *__restrict sum) {
+    for (int i = 0; i < n; i++) sum[i] = 0;
+    for (int j = 0; j < M; j++) {
+        const uint8_t *__restrict row = train + (size_t)j * n;
+        for (int i = 0; i < n; i++) sum[i] += row[i];
+    }
+}
+#endif
 
 /* Stage 2: foreground classification of the K test frames. */
 static void classify(const uint8_t *__restrict test, int K, int n,

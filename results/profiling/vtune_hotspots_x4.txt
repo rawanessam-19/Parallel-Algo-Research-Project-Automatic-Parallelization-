@@ -1,0 +1,8 @@
+vtune: Using result path `/tmp/vtune_x4'
+vtune: Executing actions  0 %                                                  vtune: Executing actions  0 % Finalizing results                               vtune: Executing actions 50 % Finalizing results                               vtune: Executing actions 50 % Generating a report                              vtune: Executing actions 50 % Setting data model parameters                    vtune: Executing actions 75 % Setting data model parameters                    vtune: Executing actions 75 % Generating a report                              Function             CPU Time  CPU Time:Effective Time  CPU Time:Spin Time  CPU Time:Overhead Time  Module           Function (Full)      Source File   Start Address
+-------------------  --------  -----------------------  ------------------  ----------------------  ---------------  -------------------  ------------  -------------
+estimate_background   19.338s                  19.338s                  0s                      0s  sequential_prof  estimate_background  sequential.c  0x15f0       
+classify               5.538s                   5.538s                  0s                      0s  sequential_prof  classify             sequential.c  0x1670       
+count_fg               0.059s                   0.059s                  0s                      0s  sequential_prof  count_fg             common.h      0x15c0       
+fread                  0.012s                   0.012s                  0s                      0s  libc.so.6        fread                [Unknown]     0x861f0      
+vtune: Executing actions 100 % Generating a report                             vtune: Executing actions 100 % done                                            

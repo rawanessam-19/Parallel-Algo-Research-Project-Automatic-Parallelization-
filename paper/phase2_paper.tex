@@ -1,0 +1,265 @@
+\documentclass[10pt,conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+
+\lstset{basicstyle=\ttfamily\footnotesize, columns=fullflexible, keepspaces=true,
+        frame=tb, framerule=0.4pt, xleftmargin=2pt, numbers=none, aboveskip=4pt, belowskip=2pt}
+
+\begin{document}
+
+\title{Can the Compiler Keep Up? Automatic versus Explicit Parallelization of Pixel-Wise Background Subtraction}
+
+\author{\IEEEauthorblockN{Rawan Essam Hussein (23P0309) \qquad Ahmed Mohamed Elshahed (23P0088)}
+\IEEEauthorblockA{Team 8, CSE355 Parallel and Distributed Algorithms\\
+Computer and Systems Engineering Department, Faculty of Engineering, Ain Shams University, Cairo, Egypt}}
+
+\maketitle
+
+\begin{abstract}
+Background subtraction is a small kernel that runs on every pixel of every frame in a video pipeline, which makes it a good test of how far automatic parallelization can go without help from the programmer. We took a sequential C implementation of frame-averaging background subtraction, profiled it, and built six parallel versions of it: compiler auto-vectorization, GCC's automatic loop parallelization, explicit OpenMP, MPI, ISPC, and ISPC combined with OpenMP. All sixteen tested configurations produce masks that are bit-identical to the sequential code on six datasets built from the CDnet~2014 benchmark. On an 8-core laptop, and against a fair, vectorized sequential baseline, GCC's automatic parallelization reached $5.7\times$ with eight threads, within 7\% of our hand-written OpenMP code on every dataset. MPI was the slowest model, because distributing the frames cost more than the computation it enabled. The largest gains did not come from threads at all: a loop interchange that the compiler did not apply on its own made the whole program up to $6.1\times$ faster, and ISPC combined with OpenMP reached $13.7\times$. Our results suggest that, for regular image kernels, the compiler already finds the parallelism, but it still needs the programmer to fix the memory access order.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Automatic parallelization, loop interchange, OpenMP, MPI, ISPC, SIMD, background subtraction, performance evaluation.
+\end{IEEEkeywords}
+
+\section{Introduction}
+Video analytics systems for traffic monitoring and surveillance process long streams of frames, and the first step is often background subtraction: deciding for each pixel whether it belongs to a static scene or to a moving object~\cite{bouwmans2014,stauffer1999}. Even the simplest form of this step touches every pixel of every frame, so its cost grows directly with resolution and frame rate. Modern processors offer two kinds of parallelism to reduce that cost, multiple cores and wide SIMD units, and the question is how much of it a developer can obtain without rewriting the code by hand.
+
+Automatic parallelization promises exactly that. A compiler analyzes data dependences between loop iterations and, when it can prove that iterations are independent, runs them on several threads or packs them into vector instructions~\cite{midkiff2012,allen2001}. In practice, the success of this analysis depends on details such as pointer aliasing and memory access patterns, and published comparisons disagree on whether automatic tools can match manual parallelization. Bariko et al.~\cite{bariko2023}, for instance, found that manual parallelization of a Gaussian-mixture background model clearly outperformed an automatic OpenMP version on an embedded DSP.
+
+In this paper, we study this question on a concrete and fully reproducible workload. Our contributions are:
+\begin{itemize}
+\item A profiled, sequential C baseline of frame-averaging background subtraction and six parallel versions (sixteen configurations) spanning compiler-driven (GCC auto-vectorization and \texttt{-ftree-parallelize-loops}), directive-based (OpenMP), message-passing (MPI) and SPMD-on-SIMD (ISPC) models, all verified to be bit-identical to the baseline.
+\item An evaluation on six datasets, including a second CDnet scene and a controlled resolution sweep, with speedups reported against both a scalar and a vectorized baseline so that SIMD and multicore effects are not mixed.
+\item An analysis of the compiler's own parallelization reports, a profiling study with gprof, perf, VTune and Cachegrind, and an ablation of two factors that turned out to matter more than the thread count: loop order and instruction-set width.
+\end{itemize}
+
+The rest of the paper is organized as follows. Section~\ref{sec:related} reviews related work. Section~\ref{sec:solution} describes the algorithm, its dependence structure and our implementations. Section~\ref{sec:eval} presents the experimental setup and results, and Section~\ref{sec:conclusion} concludes.
+
+\section{Related Work}\label{sec:related}
+\textit{Parallel background subtraction.} Most parallel work in this area targets adaptive models. Szwoch et al.~\cite{szwoch2016} parallelized Gaussian-mixture and Codebook algorithms on a twelve-core node and studied the effect of thread count, scheduling and resolution. Bariko et al.~\cite{bariko2023} ported a Gaussian-mixture model to a multi-core DSP and reported that hand-tuned parallelization beat compiler-assisted OpenMP. On GPUs, Szwoch~\cite{szwoch2015} showed that data transfer and memory organization, rather than arithmetic, dominate high-resolution processing. Adaptive models such as those of Stauffer and Grimson~\cite{stauffer1999} and Zivkovic~\cite{zivkovic2004} add per-pixel state that changes over time. We deliberately use the simpler frame-averaging model, because its dependence structure is easy to state exactly and every variant can be checked bit for bit. This lets us attribute performance differences to the parallelization method and not to numerical noise.
+
+\textit{Automatic parallelization.} The classical approach tests array subscripts for dependences, uses alias analysis to rule out overlapping pointers, and then marks loops as parallel or applies transformations such as privatization, reduction recognition and loop interchange to make them parallel~\cite{midkiff2012,allen2001,wolf1991}. Polyhedral tools such as Pluto~\cite{bondhugula2008} and Polly~\cite{grosser2012} generalize these transformations to whole loop nests and can optimize locality and parallelism together. GCC's \texttt{parloops} pass, which we evaluate, is more conservative: it parallelizes loops it can prove independent but does not reorder loop nests for locality~\cite{gcc13}. Studies of vectorizing compilers have found that they miss a large fraction of vectorizable loops in real code~\cite{maleki2011}, which is consistent with what we observe for the background-estimation loop.
+
+\textit{Explicit models.} OpenMP~\cite{dagum1998,openmp60} and MPI~\cite{mpi50} are the standard shared-memory and message-passing models. ISPC~\cite{pharr2012} takes a different route: the programmer writes scalar code for one ``program instance'' and the compiler maps a gang of instances onto SIMD lanes. Compared with the studies above, our work places compiler-driven and explicit parallelization side by side on the same code, the same data and the same machine, and asks where the remaining gap comes from.
+
+\section{Proposed Solution}\label{sec:solution}
+
+\subsection{Algorithm and Sequential Baseline}
+The input is a grayscale video. The first $M$ frames are used for training and the next $K$ frames are classified. Let $I_{j,i}$ be the intensity of pixel $i$ in training frame $j$, and let $n=w\cdot h$. The background is the per-pixel mean $B_i = \frac{1}{M}\sum_{j=1}^{M} I_{j,i}$, and a test pixel $c_i$ is foreground when $|c_i - B_i| > T$. To keep every variant bit-exact, we multiply both sides by $M$ and work only with integers:
+\begin{equation}
+S_i=\sum_{j=1}^{M} I_{j,i}, \qquad
+\mathrm{mask}_{k,i}=\begin{cases}255 & |M c_{k,i}-S_i|>TM\\ 0 & \text{otherwise.}\end{cases}
+\end{equation}
+This removes any dependence on floating-point summation order, so a single mismatching pixel would reveal a real bug. The sequential code (Listing~\ref{lst:seq}) has two stages: background estimation and classification. Timing covers only these two stages; loading the data from disk (about 30\,ms for the $320\times240$ set) is excluded because it is identical for all variants.
+
+\begin{lstlisting}[language=C,caption={Sequential kernels (simplified).},label={lst:seq}]
+for (i = 0; i < n; i++) {          /* stage 1 */
+  uint32_t s = 0;
+  for (j = 0; j < M; j++) s += train[j*n + i];
+  sum[i] = s;
+}
+for (k = 0; k < K; k++)            /* stage 2 */
+  for (i = 0; i < n; i++) {
+    int d = test[k*n+i]*M - sum[i];
+    mask[k*n+i] = (abs(d) > T*M) ? 255 : 0;
+  }
+\end{lstlisting}
+
+\subsection{Profiling and Dependence Analysis}
+We profiled the scalar build with gprof~\cite{graham1982} on the laptop used for all timings (Section~\ref{sec:eval}), on the $320\times240$ dataset ($M=100$, $K=1000$) and on the $1280\times960$ dataset ($M=50$, $K=100$). As Table~\ref{tab:profile} shows, the two stages account for about 99\% of the run time. Classification dominates when there are many test frames, but on the large frames, where $M$ is comparable to $K$, background estimation takes the larger share (59\%) because of its strided access pattern. Sampling with Linux perf~\cite{demelo2010} gives the same split to within one percentage point. Its hardware counters explain why: on the large frames the instructions per cycle fall from 3.53 to 1.82 and the L1 data-cache miss rate rises from 6.4\% to 18.2\%, and \texttt{perf annotate} places 91\% of the stage-1 samples on the instruction right after the strided byte load, which means the core is mostly waiting for that load. Intel VTune~\cite{vtune} can only use user-mode sampling on our AMD processor. It agrees on the small frames (88.4\% / 11.1\%), but on the large frames its collector slowed stage~1 from 150 to 386\,ms while leaving stage~2 unchanged, which inflates the stage-1 share to 77.5\%; we therefore read its numbers only as a ranking. VTune's threading analysis of OpenMP with eight threads reports zero spin and synchronization overhead, so the limited scaling we see later is not caused by the runtime. Both stages are therefore worth parallelizing.
+
+Both loop nests are \emph{DOALL} loops in the sense of~\cite{midkiff2012}. In stage~1, iteration $i$ writes only \texttt{sum[i]}, the accumulator \texttt{s} is a scalar that can be privatized, and the inner $j$ loop is a reduction. In stage~2, iteration $(k,i)$ writes only \texttt{mask[k*n+i]} and reads data that no iteration writes. The only obstacle for a compiler is proving that \texttt{train}, \texttt{sum}, \texttt{test} and \texttt{mask} do not overlap. We give it that information with C99 \texttt{restrict} qualifiers, which is the programmer-side equivalent of the alias analysis in~\cite[Ch.~2]{midkiff2012}.
+
+Profiling also revealed a locality problem. In stage~1, the inner loop walks memory with a stride of one whole frame ($n$ bytes). Cachegrind~\cite{nethercote2007}, a cache simulator that we ran on a separate Linux machine because it does not depend on the host hardware (Table~\ref{tab:profile}), shows that in the original order \emph{every} byte read in stage~1 misses the L1 data cache. Interchanging the two loops, so that the frame loop is outermost and the pixel loop is unit-stride, is legal because the only carried dependence is the commutative sum into \texttt{sum[i]}~\cite[Ch.~5]{midkiff2012}. It reduces the executed instructions of the stage by $10.5\times$ and its L1 misses by $21\times$. GCC did not perform this interchange by itself, so we evaluate it as a separate, source-level transformation (\texttt{-DINTERCHANGE}).
+
+\begin{table}[t]
+\centering
+\caption{Profile of the sequential code. Top: share of run time from gprof / perf / VTune, and perf hardware counters (scalar build, laptop). Bottom: simulated Cachegrind counts for the $1280\times960$ set (AVX2 build, two passes).}
+\label{tab:profile}
+\begin{tabular}{lrr}
+\toprule
+Function (\% of time) & $320\times240$ & $1280\times960$ \\
+\midrule
+\texttt{classify} & 87.8 / 88.8 / 88.4 & 39.5 / 40.5 / 22.2 \\
+\texttt{estimate\_background} & 11.5 / 10.7 / 11.1 & 59.5 / 59.0 / 77.5 \\
+\texttt{count\_fg} (statistics) & 0.6 / 0.5 / 0.4 & 1.1 / 0.4 / 0.2 \\
+\midrule
+Instructions per cycle & 3.53 & 1.82 \\
+L1-D load miss rate & 6.4\% & 18.2\% \\
+\midrule
+ & Instructions & L1 read misses \\
+\midrule
+Stage 1, original order & 754.5\,M & 122.9\,M (100\%) \\
+Stage 1, interchanged & 71.6\,M & 5.9\,M (38\%) \\
+Stage 2 (classify) & 422.4\,M & 19.2\,M (25\%) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Parallel Implementations}
+All variants share the same data loader, timer and reporting code, and the original loop order unless stated otherwise.
+
+\textit{Auto-vectorized (\texttt{auto\_vec}).} The sequential source compiled with \texttt{-O3 -march=native}. This is our \emph{fair baseline}: it is still one core and unmodified code, but it uses the SIMD units the compiler can reach on its own.
+
+\textit{GCC automatic parallelization (\texttt{auto\_par}).} The same kernels, with no pragmas, compiled with \texttt{-ftree-parallelize-loops=$N$} for $N\in\{2,4,8\}$. The \texttt{parloops} dump reports three loops as ``\texttt{SUCCESS: may be parallelized}'': the pixel loop of stage~1, the \emph{frame} loop of stage~2 (after the per-frame function was inlined, so the compiler split the $K$ frames across threads), and a statistics reduction. It correctly rejected the timing loop with ``\texttt{cannot analyze data dependencies}''. The inner pixel loop of stage~2 was vectorized at the same time.
+
+\textit{OpenMP.} Stage~1 uses \texttt{parallel for schedule(static)} over pixels. Stage~2 opens one parallel region for all frames and uses an \texttt{omp for nowait} over the pixels of each frame, so every thread keeps the same pixel block across frames and no barrier is needed between frames.
+
+\textit{MPI.} Rank~0 loads the data and sends each rank a contiguous block of pixels from every frame, described with \texttt{MPI\_Type\_vector} to avoid packing (a block distribution~\cite[Ch.~6]{midkiff2012}). Each rank computes locally and rank~0 gathers the masks. We time scatter and gather separately from computation, and report the maximum over ranks.
+
+\textit{ISPC and ISPC+OpenMP.} Both stages are written as ISPC \texttt{foreach} loops over pixels and compiled with \texttt{--target=host}. Because each SIMD lane is a pixel, the stride-$n$ reads in stage~1 become contiguous vector loads: ISPC effectively vectorizes the outer loop, which fixes the locality problem without an interchange. The hybrid version splits the pixel range into one block per OpenMP thread and calls the ISPC kernels on each block.
+
+\section{Evaluation and Results}\label{sec:eval}
+
+\subsection{Experimental Setup}
+All timings were measured on our own laptop: an AMD Ryzen~7 7435HS (8 cores, 16 hardware threads, AVX2, 512\,KB L2 per core, 16\,MB shared L3), running Ubuntu~24.04 under WSL2 on Windows~11 with GCC~13.3, Open MPI~4.1.6 and ISPC~1.32. Every C variant uses \texttt{-O3 -march=native}, so GCC and ISPC target the same instruction set; the scalar baseline adds \texttt{-fno-tree-vectorize}. We use 1, 2, 4 and 8 workers, i.e.\ at most one per physical core, and MPI ranks are bound to cores. Each measurement is the mean of 30 timed runs after one warm-up run, with the laptop on mains power, and error bars show one standard deviation. We used the \textit{highway} and \textit{pedestrians} scenes of CDnet~2014~\cite{wang2014}, converted to grayscale, with training frames taken before each scene's temporal region of interest. Table~\ref{tab:datasets} lists the six datasets. The x1/x4 pair follows our Phase~I plan, while the \texttt{s1}--\texttt{s4} sweep keeps $M$ and $K$ fixed so that only the resolution changes. For correctness, every configuration wrote its masks for every dataset and a separate tool compared them with the sequential masks: all 96 comparisons reported zero mismatching pixels.
+
+\begin{table}[t]
+\centering
+\caption{Datasets (CDnet 2014, grayscale; 4$\times$ and 2$\times$ sets use bilinear upscaling).}
+\label{tab:datasets}
+\begin{tabular}{llrrr}
+\toprule
+Name & Scene & Resolution & $M$ & $K$ \\
+\midrule
+highway\_x1 & highway & $320\times240$ & 100 & 1000 \\
+highway\_x4 & highway & $1280\times960$ & 50 & 100 \\
+pedestrians\_x1 & pedestrians & $360\times240$ & 100 & 800 \\
+highway\_s1 & highway & $320\times240$ & 50 & 100 \\
+highway\_s2 & highway & $640\times480$ & 50 & 100 \\
+highway\_s4 & highway & $1280\times960$ & 50 & 100 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Overall Performance}
+Table~\ref{tab:main} summarizes the main results, and Fig.~\ref{fig:scaling} shows how each model scales. The first observation concerns the baseline. Switching on auto-vectorization alone makes the sequential code $2.9\times$ faster on highway\_x1 and $3.2\times$ faster on pedestrians\_x1. Had we measured parallel speedups against the scalar build, as is common, a four-thread OpenMP run on highway\_x1 would appear to reach a ``superlinear'' $7.4\times$, when only about a third of that comes from the extra cores. We therefore use the vectorized build as the reference in what follows.
+
+\begin{table}[t]
+\centering
+\caption{Mean time per run (ms, $\pm$ one standard deviation) and speedup over the vectorized sequential baseline.}
+\label{tab:main}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lrrrr}
+\toprule
+ & \multicolumn{2}{c}{highway\_x1} & \multicolumn{2}{c}{highway\_x4} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Version & Time & Sp. & Time & Sp. \\
+\midrule
+Sequential, scalar & $64.7\pm1.1$ & 0.34 & $285.8\pm10.0$ & 0.77 \\
+Auto-vectorized & $22.0\pm0.4$ & 1.00 & $220.1\pm3.3$ & 1.00 \\
+GCC auto-par, 4 thr. & $9.0\pm0.8$ & 2.44 & $61.5\pm1.4$ & 3.58 \\
+GCC auto-par, 8 thr. & $7.6\pm0.2$ & 2.90 & $38.7\pm2.1$ & 5.69 \\
+OpenMP, 4 thr. & $8.8\pm0.8$ & 2.50 & $57.0\pm2.1$ & 3.86 \\
+OpenMP, 8 thr. & $8.0\pm0.2$ & 2.76 & $38.6\pm1.6$ & 5.70 \\
+MPI, 4 proc. & $29.7\pm1.5$ & 0.74 & $90.5\pm3.8$ & 2.43 \\
+MPI, 8 proc. & $33.6\pm2.3$ & 0.65 & $77.5\pm5.2$ & 2.84 \\
+ISPC, 1 core & $12.3\pm0.4$ & 1.79 & $53.2\pm2.0$ & 4.14 \\
+ISPC+OpenMP, 8 thr. & $7.0\pm0.4$ & 3.14 & $16.0\pm0.4$ & 13.74 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_scaling.pdf}
+\caption{Speedup over the vectorized sequential baseline as the number of threads or processes grows. The point at one worker for GCC auto-parallel is the auto-vectorized build itself, and for ISPC+OpenMP it is ISPC on one core. Dotted line: linear speedup.}
+\label{fig:scaling}
+\end{figure*}
+
+\textit{Compiler versus programmer.} GCC's automatic parallelization and our hand-written OpenMP code are practically indistinguishable. With eight threads they reach $2.90\times$ versus $2.76\times$ on highway\_x1, $5.69\times$ versus $5.70\times$ on highway\_x4 and $2.64\times$ versus $2.54\times$ on pedestrians\_x1, and across all six datasets the two never differ by more than 7\%. This is notable because the compiler did not split the work the way we did: it parallelized the outer frame loop of stage~2, so each thread processes a run of whole frames, whereas our OpenMP code splits every frame among the threads. For this workload both decompositions are equally good, and the compiler found its one without any help beyond \texttt{restrict}. This differs from the result of~\cite{bariko2023}, whose adaptive model has loop-carried state that is much harder to analyze automatically.
+
+\textit{Where scaling stops.} On the two $320\times240$-class datasets, both thread-based versions flatten out after four threads (Fig.~\ref{fig:scaling}a,c). The stage breakdown in Fig.~\ref{fig:breakdown} shows that the classification stage is the one that stops improving: it takes 6.7\,ms with four threads and 6.2\,ms with eight on highway\_x1. Each classified pixel reads one byte and writes one byte of mask (three bytes of memory traffic, counting the write-allocate), so 6.2\,ms corresponds to about 37\,GB/s. The same stage on highway\_x4 settles at about 10.4\,ms, which is again about 35\,GB/s. Two datasets with very different shapes hitting the same ceiling is strong evidence that classification is limited by memory bandwidth, not by the number of cores, and more threads cannot help it.
+
+\textit{SIMD matters as much as cores.} ISPC on a single core is $1.8\times$ faster than the auto-vectorized build on highway\_x1 and $4.1\times$ faster on highway\_x4. Most of this gap comes from stage~1: ISPC computes the highway\_x4 background in 33\,ms versus 196\,ms for GCC, because its pixel-per-lane mapping turns the strided reads into contiguous vector loads. Combining ISPC with eight OpenMP threads gave the best result on every dataset, up to $13.7\times$ on highway\_x4.
+
+\subsection{Why MPI Does Not Pay Off Here}
+MPI is the slowest parallel model on every dataset and loses to the single-core vectorized baseline on both small ones (Table~\ref{tab:main}). The breakdown in Fig.~\ref{fig:breakdown} explains why. The computation itself scales well: from one to eight ranks it drops from 22.2 to 4.2\,ms on highway\_x1 ($5.2\times$) and from 174 to 22\,ms on highway\_x4 ($8.1\times$; each rank's slice becomes small enough for its cache). However, distributing the frames and collecting the masks costs 20 to 29\,ms on highway\_x1 and 40 to 56\,ms on highway\_x4, and this cost grows rather than shrinks with more ranks. With eight ranks, communication is 87\% of the total time on highway\_x1 and 72\% on highway\_x4. Each pixel is used for only a few arithmetic operations, so even on a single machine copying the data between processes costs more than processing it. MPI would only be the right tool here if the frames were already distributed, for example if each node read its own camera stream.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_breakdown.pdf}
+\caption{Time per run split into background estimation, classification and (for MPI) scatter plus gather. MPI computation scales, but communication dominates.}
+\label{fig:breakdown}
+\end{figure*}
+
+\subsection{Effect of Frame Size}
+Fig.~\ref{fig:size} isolates the effect of resolution, with $M=50$ and $K=100$ fixed and eight workers. Here the thread-level speedups \emph{grow} with frame size, from about $4\times$ at $320\times240$ to $5.7$--$6.1\times$ at $1280\times960$, and MPI improves from $0.97\times$ to $2.9\times$. The reason is again stage~1. As frames get larger, the stride between the values summed for one pixel grows to 1.2\,MB, so almost every read misses the cache and the TLB, and the auto-vectorized build spends most of its time waiting for memory latency. Latency-bound work, unlike bandwidth-bound work, does benefit from more threads, because each core can keep its own misses in flight. ISPC alone, which avoids the strided pattern, is $2.9$--$4.7\times$ faster than the baseline at every size, and ISPC with eight threads reaches $9.7$--$12.2\times$.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_size_sweep.pdf}
+\caption{Speedup over the vectorized baseline with eight workers when only the frame size changes ($M=50$, $K=100$).}
+\label{fig:size}
+\end{figure}
+
+\subsection{Ablation: Loop Order and Instruction Set}
+Table~\ref{tab:ablation} isolates the two factors that the profiling pointed to. Interchanging the stage~1 loops makes background estimation $4.1$--$12.3\times$ faster on the small dataset and $11.5$--$31\times$ faster on the large one. Because stage~1 dominates highway\_x4, this single source change makes the whole auto-vectorized program $6.1\times$ faster (181 to 29.5\,ms), which is more than eight cores achieve on the original code. Instruction-set width matters as well: compiled for the generic x86-64 target (SSE2), the auto-vectorized classification stage is $1.8$--$2.0\times$ slower than with \texttt{-march=native} (AVX2). Any comparison between ISPC, which targets the host by default, and GCC without \texttt{-march} would partly measure this difference rather than the programming model.
+
+\begin{table}[t]
+\centering
+\caption{Ablation (ms per run, separate run of 30 repetitions). ``IC'' = interchanged stage-1 loop. ``SSE2'' = generic x86-64 target instead of \texttt{-march=native}.}
+\label{tab:ablation}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrr}
+\toprule
+ & \multicolumn{2}{c}{highway\_x1} & \multicolumn{2}{c}{highway\_x4} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Build & Stage 1 & Total & Stage 1 & Total \\
+\midrule
+Scalar & 8.26 & 70.6 & 175.9 & 267.9 \\
+Scalar + IC & 2.02 & 65.2 & 15.3 & 112.6 \\
+Auto-vec & 8.18 & 22.7 & 156.4 & 181.2 \\
+Auto-vec + IC & 0.66 & 15.0 & 5.0 & 29.5 \\
+Auto-par 4 & 2.37 & 9.2 & 41.4 & 53.5 \\
+Auto-par 4 + IC & 0.33 & 6.5 & 3.1 & 16.0 \\
+\midrule
+Auto-vec, SSE2 & 7.77 & 34.1 & 157.6 & 206.1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Threats to Validity}
+Our laptop has eight physical cores, so we did not test more than eight workers, and WSL2 runs Linux in a lightweight virtual machine. Laptop turbo and thermal behaviour add variance; for example, the highway\_x4 background stage took 156\,ms in the ablation run and 196\,ms in the main run, so we compare numbers only within the same run. We mitigated noise with 30 repetitions, a warm-up run, mains power and reported standard deviations. To check that the conclusions are not specific to one machine, we also ran the complete experiment on a 4-vCPU Intel Xeon virtual machine with AVX-512. It produced the same ranking (ISPC+OpenMP first, auto-parallel and OpenMP close together, MPI last), and the interchange again gave the largest single improvement; those results are included in our repository. Finally, our workload is deliberately simple; adaptive background models with per-pixel state updates would make dependence analysis harder for the compiler.
+
+\section{Conclusion and Future Work}\label{sec:conclusion}
+For a regular, pixel-wise kernel, GCC's automatic parallelization did as well as hand-written OpenMP, reaching $5.7\times$ on eight cores over a vectorized baseline, and it found a valid decomposition without any pragmas. What the compiler did not do was fix the memory access order: a single loop interchange made the program up to $6.1\times$ faster, more than all eight cores did, and the instruction-set choice was worth up to $2\times$. Beyond four threads, the classification stage is limited by memory bandwidth, MPI is limited by data distribution, and ISPC combined with OpenMP gave the best results, up to $13.7\times$. Two practical lessons follow: report speedups against a vectorized baseline, and check the compiler's parallelization and vectorization reports, and the memory access pattern, before writing explicit parallel code.
+
+In future work, we plan to evaluate a polyhedral compiler such as Pluto or Polly, which can apply the interchange automatically, to collect hardware counters on a native Linux installation, and to extend the study to adaptive models such as Gaussian mixtures and to GPU offloading.
+
+\begin{thebibliography}{99}
+\bibitem{midkiff2012} S.~P. Midkiff, \emph{Automatic Parallelization: An Overview of Fundamental Compiler Techniques}. San Rafael, CA, USA: Morgan \& Claypool, 2012.
+\bibitem{bouwmans2014} T.~Bouwmans, ``Traditional and recent approaches in background modeling for foreground detection: An overview,'' \emph{Comput. Sci. Rev.}, vol.~11--12, pp.~31--66, 2014.
+\bibitem{stauffer1999} C.~Stauffer and W.~E.~L. Grimson, ``Adaptive background mixture models for real-time tracking,'' in \emph{Proc. IEEE CVPR}, 1999, pp.~246--252.
+\bibitem{allen2001} R.~Allen and K.~Kennedy, \emph{Optimizing Compilers for Modern Architectures: A Dependence-Based Approach}. San Francisco, CA, USA: Morgan Kaufmann, 2001.
+\bibitem{bariko2023} S.~Bariko, A.~Arsalane, A.~Klilou, and A.~Abounada, ``Efficient parallel implementation of Gaussian mixture model background subtraction algorithm on an embedded multi-core digital signal processor,'' \emph{Comput. Electr. Eng.}, vol.~110, Art.~no.~108827, 2023.
+\bibitem{szwoch2016} G.~Szwoch, D.~Ellwart, and A.~Czy\.{z}ewski, ``Parallel implementation of background subtraction algorithms for real-time video processing on a supercomputer platform,'' \emph{J. Real-Time Image Process.}, vol.~11, no.~1, pp.~111--125, 2016.
+\bibitem{szwoch2015} G.~Szwoch, ``Performance evaluation of parallel background subtraction on GPU platforms,'' \emph{Elektronika}, no.~4, 2015.
+\bibitem{zivkovic2004} Z.~Zivkovic, ``Improved adaptive Gaussian mixture model for background subtraction,'' in \emph{Proc. ICPR}, 2004, pp.~28--31.
+\bibitem{wolf1991} M.~E. Wolf and M.~S. Lam, ``A loop transformation theory and an algorithm to maximize parallelism,'' \emph{IEEE Trans. Parallel Distrib. Syst.}, vol.~2, no.~4, pp.~452--471, 1991.
+\bibitem{bondhugula2008} U.~Bondhugula, A.~Hartono, J.~Ramanujam, and P.~Sadayappan, ``A practical automatic polyhedral parallelizer and locality optimizer,'' in \emph{Proc. ACM PLDI}, 2008, pp.~101--113.
+\bibitem{grosser2012} T.~Grosser, A.~Gr\"o{\ss}linger, and C.~Lengauer, ``Polly: Performing polyhedral optimizations on a low-level intermediate representation,'' \emph{Parallel Process. Lett.}, vol.~22, no.~4, 2012.
+\bibitem{gcc13} Free Software Foundation, \emph{Using the GNU Compiler Collection (GCC 13)}, 2023. [Online]. Available: https://gcc.gnu.org/onlinedocs/
+\bibitem{maleki2011} S.~Maleki, Y.~Gao, M.~J. Garzar\'an, T.~Wong, and D.~A. Padua, ``An evaluation of vectorizing compilers,'' in \emph{Proc. PACT}, 2011, pp.~372--382.
+\bibitem{dagum1998} L.~Dagum and R.~Menon, ``OpenMP: An industry standard API for shared-memory programming,'' \emph{IEEE Comput. Sci. Eng.}, vol.~5, no.~1, pp.~46--55, 1998.
+\bibitem{openmp60} OpenMP Architecture Review Board, \emph{OpenMP Application Programming Interface, Version 6.0}, Nov. 2024.
+\bibitem{mpi50} Message Passing Interface Forum, \emph{MPI: A Message-Passing Interface Standard, Version 5.0}, Jun. 2025.
+\bibitem{pharr2012} M.~Pharr and W.~R. Mark, ``ispc: A SPMD compiler for high-performance CPU programming,'' in \emph{Proc. Innovative Parallel Computing (InPar)}, 2012, pp.~1--13.
+\bibitem{graham1982} S.~L. Graham, P.~B. Kessler, and M.~K. McKusick, ``gprof: A call graph execution profiler,'' in \emph{Proc. SIGPLAN Symp. Compiler Construction}, 1982, pp.~120--126.
+\bibitem{nethercote2007} N.~Nethercote and J.~Seward, ``Valgrind: A framework for heavyweight dynamic binary instrumentation,'' in \emph{Proc. ACM PLDI}, 2007, pp.~89--100.
+\bibitem{demelo2010} A.~C. de~Melo, ``The new Linux `perf' tools,'' in \emph{Proc. Linux Kongress}, 2010.
+\bibitem{vtune} Intel Corporation, \emph{Intel VTune Profiler User Guide}, version 2026.7. [Online]. Available: https://www.intel.com/content/www/us/en/docs/vtune-profiler/user-guide/
+\bibitem{wang2014} Y.~Wang, P.-M. Jodoin, F.~Porikli, J.~Konrad, Y.~Benezeth, and P.~Ishwar, ``CDnet 2014: An expanded change detection benchmark dataset,'' in \emph{Proc. IEEE CVPR Workshops}, 2014, pp.~387--394.
+\end{thebibliography}
+
+\end{document}
