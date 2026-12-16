@@ -8,7 +8,7 @@
 #   make clean
 #
 # ARCH is applied to every C build and ISPC uses --target=host, so all versions
-# use the same instruction set (on our machine: AVX-512). Set ARCH= (empty) for
+# use the same instruction set (on our laptop: AVX2). Set ARCH= (empty) for
 # a portable SSE2 build.
 
 CC      ?= gcc
@@ -21,7 +21,7 @@ PAR_THREADS ?= 2 4
 all: dirs sequential auto_vec auto_par openmp mpi ispc ispc_omp tools
 
 dirs:
-	mkdir -p bin build data results/figures results/profiling
+	mkdir -p bin build data results/benchmarks results/summary results/logs results/figures results/profiling
 
 # Scalar baseline: same flags, but compiler auto-vectorization disabled
 sequential: dirs

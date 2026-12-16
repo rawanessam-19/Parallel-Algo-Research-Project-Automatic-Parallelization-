@@ -4,8 +4,8 @@
  * Run  : bin\run_benchmarks.exe <data.bin> <tag> <reps> <threads> [--check] [-T n]
  * e.g.   bin\run_benchmarks.exe data\highway_x1.bin highway_x1 1 1,2,4 --check
  *        bin\run_benchmarks.exe data\highway_x1.bin highway_x1 10 1,2,4,8
- * Output: results\benchmarks_<tag>.csv   (raw rows printed by each program)
- *         results\summary_<tag>.csv      (mean total time, speedup, efficiency)
+ * Output: results\benchmarks\benchmarks_<tag>.csv   (raw rows printed by each program)
+ *         results\summary\summary_<tag>.csv      (mean total time, speedup, efficiency)
  * Use paths without spaces (relative paths from the project root are fine).
  */
 #define _CRT_SECURE_NO_WARNINGS
@@ -22,7 +22,9 @@
   #define MASKS  "results\\masks\\"
   #define EXE    ".exe"
   #define NULLDEV "nul"
-  #define MKMASKS "mkdir results\\masks 2>nul"
+  #define MKMASKS "mkdir results\\masks results\\benchmarks results\\summary 2>nul"
+  #define RESDIR "results\\"
+  #define SEP    "\\"
   #define MPIRUN "mpiexec -n"
 #else
   #define POPEN  popen
@@ -32,7 +34,9 @@
   #define MASKS  "results/masks/"
   #define EXE    ""
   #define NULLDEV "/dev/null"
-  #define MKMASKS "mkdir -p results/masks"
+  #define MKMASKS "mkdir -p results/masks results/benchmarks results/summary"
+  #define RESDIR "results/"
+  #define SEP    "/"
   #define MPIRUN "mpirun --allow-run-as-root --oversubscribe --bind-to core -np"
 #endif
 
@@ -174,15 +178,9 @@ int main(int argc, char **argv) {
     }
 
     /* ---- timing ---- */
-    snprintf(path, sizeof path, "results" 
-#ifdef _WIN32
-        "\\"
-#else
-        "/"
-#endif
-        "benchmarks_%s.csv", tag);
+    snprintf(path, sizeof path, RESDIR "benchmarks" SEP "benchmarks_%s.csv", tag);
     csv = fopen(path, "w");
-    if (!csv) { fprintf(stderr, "cannot write %s (does results\\ exist?)\n", path); return 1; }
+    if (!csv) { fprintf(stderr, "cannot write %s (does results/benchmarks exist?)\n", path); return 1; }
     fprintf(csv, "impl,workers,w,h,M,K,T,reps,bg_mean,bg_std,thr_mean,thr_std,comp_mean,comp_std,comm_mean,total_mean,total_std,fg_pixels\n");
 
     printf("\n=== timing (%d reps each) ===\n", reps);
@@ -199,13 +197,7 @@ int main(int argc, char **argv) {
     seq = jobs[0].total;
 
     /* ---- summary: speedup = sequential total / this total, efficiency = speedup / workers ---- */
-    snprintf(path, sizeof path, "results"
-#ifdef _WIN32
-        "\\"
-#else
-        "/"
-#endif
-        "summary_%s.csv", tag);
+    snprintf(path, sizeof path, RESDIR "summary" SEP "summary_%s.csv", tag);
     sum = fopen(path, "w");
     printf("\n%-20s %8s %12s %10s %10s\n", "version", "workers", "total (s)", "speedup", "efficiency");
     if (sum) fprintf(sum, "impl,workers,total_mean_s,speedup,efficiency\n");
@@ -217,6 +209,6 @@ int main(int argc, char **argv) {
         if (sum) fprintf(sum, "%s,%d,%.9f,%.4f,%.4f\n", jobs[i].name, jobs[i].workers, jobs[i].total, sp, ef);
     }
     if (sum) fclose(sum);
-    printf("\nsaved results\\benchmarks_%s.csv and results\\summary_%s.csv\n", tag, tag);
+    printf("\nsaved " RESDIR "benchmarks" SEP "benchmarks_%s.csv and " RESDIR "summary" SEP "summary_%s.csv\n", tag, tag);
     return 0;
 }

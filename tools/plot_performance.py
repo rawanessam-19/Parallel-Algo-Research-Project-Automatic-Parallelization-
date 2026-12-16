@@ -1,9 +1,9 @@
 """plot_performance.py - figures and summary tables for the Phase 2 paper.
 
-Reads the raw CSVs written by tools/run_benchmarks.c (results/benchmarks_<tag>.csv)
-and results/ablation.csv, and writes:
+Reads the raw CSVs written by tools/run_benchmarks.c (results/benchmarks/benchmarks_<tag>.csv)
+and results/benchmarks/ablation.csv, and writes:
   results/figures/*.pdf / *.png      figures used in the paper
-  results/summary_all.csv            one row per (dataset, version) with both speedups
+  results/summary/summary_all.csv            one row per (dataset, version) with both speedups
 
 Speedup is reported against two baselines:
   scalar     = bin/sequential (auto-vectorization disabled)
@@ -24,7 +24,10 @@ import matplotlib.pyplot as plt
 ROOT = Path(__file__).resolve().parents[1]
 RES = ROOT / "results"
 FIG = RES / "figures"
+BENCH = RES / "benchmarks"
+SUMMARY = RES / "summary"
 FIG.mkdir(parents=True, exist_ok=True)
+SUMMARY.mkdir(parents=True, exist_ok=True)
 
 plt.rcParams.update({
     "font.family": "serif", "font.size": 8, "axes.titlesize": 8,
@@ -44,7 +47,7 @@ FAMILIES = [  # (label, prefix, colour, marker)
 
 def load(tag):
     rows = {}
-    with open(RES / f"benchmarks_{tag}.csv", newline="") as f:
+    with open(BENCH / f"benchmarks_{tag}.csv", newline="") as f:
         for r in csv.DictReader(f):
             for k in r:
                 if k not in ("impl",):
@@ -160,12 +163,12 @@ def fig_size_sweep(fname):
 
 
 def summary():
-    out = RES / "summary_all.csv"
+    out = SUMMARY / "summary_all.csv"
     with open(out, "w", newline="") as f:
         wr = csv.writer(f)
         wr.writerow(["dataset", "impl", "workers", "total_ms", "std_ms", "speedup_vs_scalar",
                      "speedup_vs_vectorized", "efficiency_vs_own_1_worker"])
-        for p in sorted(RES.glob("benchmarks_*.csv")):
+        for p in sorted(BENCH.glob("benchmarks_*.csv")):
             tag = p.stem.replace("benchmarks_", "")
             rows = load(tag)
             seq, vec = rows["sequential"], rows["auto_vec"]
