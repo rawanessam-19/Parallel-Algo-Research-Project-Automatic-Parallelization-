@@ -18,7 +18,7 @@
 \title{Can the Compiler Keep Up? Automatic versus Explicit Parallelization of Pixel-Wise Background Subtraction}
 
 \author{\IEEEauthorblockN{Rawan Essam Hussein (23P0309) \qquad Ahmed Mohamed Elshahed (23P0088)}
-\IEEEauthorblockA{Team 8, CSE355 Parallel and Distributed Algorithms\\
+\IEEEauthorblockA{Team 8, CSE444 Parallel and Distributed Algorithms\\
 Computer and Systems Engineering Department, Faculty of Engineering, Ain Shams University, Cairo, Egypt}}
 
 \maketitle
@@ -36,7 +36,7 @@ Video analytics systems for traffic monitoring and surveillance process long str
 
 Automatic parallelization promises exactly that. A compiler analyzes data dependences between loop iterations and, when it can prove that iterations are independent, runs them on several threads or packs them into vector instructions~\cite{midkiff2012,allen2001}. In practice, the success of this analysis depends on details such as pointer aliasing and memory access patterns, and published comparisons disagree on whether automatic tools can match manual parallelization. Bariko et al.~\cite{bariko2023}, for instance, found that manual parallelization of a Gaussian-mixture background model clearly outperformed an automatic OpenMP version on an embedded DSP.
 
-In this paper, we study this question on a concrete and fully reproducible workload. Our contributions are:
+In this paper, we study this question on a concrete and fully reproducible workload. Our objectives are to (i) measure how much parallelism GCC's automatic parallelizer finds in unmodified code, (ii) compare it with explicit OpenMP, MPI and ISPC versions on the same code, data and machine, (iii) identify which factors, such as memory access order and instruction-set width, limit each approach, and (iv) assess how speedup scales with thread count and frame resolution. Our contributions are:
 \begin{itemize}
 \item A profiled, sequential C baseline of frame-averaging background subtraction and six parallel versions (sixteen configurations) spanning compiler-driven (GCC auto-vectorization and \texttt{-ftree-parallelize-loops}), directive-based (OpenMP), message-passing (MPI) and SPMD-on-SIMD (ISPC) models, all verified to be bit-identical to the baseline.
 \item An evaluation on six datasets, including a second CDnet scene and a controlled resolution sweep, with speedups reported against both a scalar and a vectorized baseline so that SIMD and multicore effects are not mixed.
