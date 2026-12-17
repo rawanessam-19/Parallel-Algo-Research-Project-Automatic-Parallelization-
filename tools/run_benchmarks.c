@@ -37,7 +37,7 @@
   #define MKMASKS "mkdir -p results/masks results/benchmarks results/summary"
   #define RESDIR "results/"
   #define SEP    "/"
-  #define MPIRUN "mpirun --allow-run-as-root --oversubscribe --bind-to core -np"
+  #define MPIRUN "mpirun --allow-run-as-root --oversubscribe -np"
 #endif
 
 #define MAXJOBS 64
@@ -100,7 +100,7 @@ int main(int argc, char **argv) {
     FILE *csv, *sum; double seq = -1;
 
     if (argc < 5) {
-        fprintf(stderr, "usage: %s data.bin tag reps threads(1,2,4) [--check] [-T n]\n", argv[0]);
+        fprintf(stderr, "usage: %s data.bin tag reps threads(1,2,4,8) [--check] [-T n]\n", argv[0]);
         return 1;
     }
     data = argv[1]; tag = argv[2]; reps = atoi(argv[3]);
@@ -122,11 +122,11 @@ int main(int argc, char **argv) {
     snprintf(path, sizeof path, BIN "auto_vec" EXE);
     if (exists(path)) { snprintf(cmd, sizeof cmd, "%s %s -T %d", path, data, T); add_job("auto_vec", cmd, 1, 0); }
 
-    for (k = 0; k < 3; k++) {
-        int n = (k == 0) ? 2 : (k == 1) ? 4 : 8, ok = 0;
-        for (i = 0; i < nth; i++) if (th[i] == n) ok = 1;
+    for (k = 0; k < nth; k++) {
+        int n = th[k];
+
         snprintf(path, sizeof path, BIN "auto_parallel_%d" EXE, n);
-        if (ok && exists(path)) {
+        if (exists(path)) {
             snprintf(cmd, sizeof cmd, "%s %s -T %d", path, data, T);
             snprintf(name, sizeof name, "auto_parallel_%d", n);
             add_job(name, cmd, n, n);
@@ -150,7 +150,7 @@ int main(int argc, char **argv) {
     if (exists(path)) { snprintf(cmd, sizeof cmd, "%s %s -T %d", path, data, T); add_job("ispc", cmd, 1, 0); }
     for (i = 0; i < nth; i++) {
         snprintf(path, sizeof path, BIN "ispc_omp" EXE);
-        if (th[i] > 1 && exists(path)) {
+        if (exists(path)) {
             snprintf(cmd, sizeof cmd, "%s %s -t %d -T %d", path, data, th[i], T);
             snprintf(name, sizeof name, "ispc_omp_%d", th[i]);
             add_job(name, cmd, th[i], 0);

@@ -4,7 +4,7 @@
 #   sh scripts/run_all.sh [reps] [threads]
 set -e
 REPS=${1:-30}
-THREADS=${2:-1,2,4}
+THREADS=${2:-1,2,4,8}
 mkdir -p results/logs results/benchmarks results/summary results/profiling
 
 # 1) machine and tool versions
