@@ -37,7 +37,7 @@
   #define MKMASKS "mkdir -p results/masks results/benchmarks results/summary"
   #define RESDIR "results/"
   #define SEP    "/"
-  #define MPIRUN "mpirun --allow-run-as-root --oversubscribe -np"
+  #define MPIRUN "mpirun --allow-run-as-root --oversubscribe --bind-to core:overload-allowed -np"
 #endif
 
 #define MAXJOBS 64

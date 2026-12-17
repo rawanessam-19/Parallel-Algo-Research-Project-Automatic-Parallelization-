@@ -22,7 +22,7 @@ Speedup over the **vectorized** sequential build (mean of 30 runs). Full tables 
 
 All 16 configurations produced bit-identical masks on all 6 datasets (96 comparisons, 0 mismatching pixels; see `results/logs/log_*.txt`).
 
-All files in `results/benchmarks/`, `results/logs/` and `results/summary/` come from the Ryzen laptop run used in the paper. `results/i5_rerun/` holds a later rerun on a 4-core Intel i5-1035G1 laptop; it is not used in the paper, and there `mpi_8` failed to launch (most likely because 8 ranks were bound to 4 cores), so its `mpi_8` rows are not valid.
+All files in `results/benchmarks/`, `results/logs/` and `results/summary/` come from the Ryzen laptop run used in the paper. `results/i5_rerun/` holds a later rerun on a 4-core Intel i5-1035G1 laptop; it is not used in the paper, and there `mpi_8` failed to launch: Open MPI refuses `--bind-to core` with more ranks than cores (8 ranks, 4 cores). `tools/run_benchmarks.c` now uses `--bind-to core:overload-allowed`, which behaves the same on the 8-core Ryzen and also runs on smaller machines, so its `mpi_8` rows are not valid.
 
 ## Project layout
 

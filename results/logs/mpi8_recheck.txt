@@ -1,0 +1,108 @@
+== highway_x1
+[mpi] workers=8  320x240  M=100 K=1000 T=30  reps=5
+  background : 0.000910 s (+-0.000041)
+  threshold  : 0.003633 s (+-0.000349)
+  compute    : 0.004544 s (+-0.000375)
+  comm       : 0.030494 s
+  total      : 0.035038 s (+-0.001823)
+  foreground pixels (all test frames): 5691803
+mpi,8,320,240,100,1000,30,5,0.000910406,0.000041385,0.003633455,0.000349495,0.004543860,0.000375401,0.030494129,0.035037990,0.001823238,5691803
+[sequential] loaded data/highway_x1.bin in 0.458 s
+[sequential] workers=1  320x240  M=100 K=1000 T=30  reps=1
+  background : 0.008600 s (+-0.000000)
+  threshold  : 0.065152 s (+-0.000000)
+  compute    : 0.073752 s (+-0.000000)
+  comm       : 0.000000 s
+  total      : 0.073752 s (+-0.000000)
+  foreground pixels (all test frames): 5691803
+mismatching pixels: 0 of 76800000  -> pixel-identical
+== highway_x4
+[mpi] workers=8  1280x960  M=50 K=100 T=30  reps=5
+  background : 0.015922 s (+-0.001916)
+  threshold  : 0.009214 s (+-0.000613)
+  compute    : 0.025136 s (+-0.002299)
+  comm       : 0.073211 s
+  total      : 0.098347 s (+-0.025220)
+  foreground pixels (all test frames): 1700799
+mpi,8,1280,960,50,100,30,5,0.015921621,0.001916241,0.009214091,0.000613128,0.025135712,0.002299081,0.073211025,0.098346737,0.025220270,1700799
+[sequential] loaded data/highway_x4.bin in 1.093 s
+[sequential] workers=1  1280x960  M=50 K=100 T=30  reps=1
+  background : 0.160516 s (+-0.000000)
+  threshold  : 0.102777 s (+-0.000000)
+  compute    : 0.263293 s (+-0.000000)
+  comm       : 0.000000 s
+  total      : 0.263293 s (+-0.000000)
+  foreground pixels (all test frames): 1700799
+mismatching pixels: 0 of 122880000  -> pixel-identical
+== highway_s1
+[mpi] workers=8  320x240  M=50 K=100 T=30  reps=5
+  background : 0.000395 s (+-0.000007)
+  threshold  : 0.000345 s (+-0.000077)
+  compute    : 0.000741 s (+-0.000078)
+  comm       : 0.003800 s
+  total      : 0.004540 s (+-0.000340)
+  foreground pixels (all test frames): 131529
+mpi,8,320,240,50,100,30,5,0.000395246,0.000007384,0.000345354,0.000076870,0.000740601,0.000077770,0.003799723,0.004540324,0.000339964,131529
+[sequential] loaded data/highway_s1.bin in 0.065 s
+[sequential] workers=1  320x240  M=50 K=100 T=30  reps=1
+  background : 0.002785 s (+-0.000000)
+  threshold  : 0.006323 s (+-0.000000)
+  compute    : 0.009108 s (+-0.000000)
+  comm       : 0.000000 s
+  total      : 0.009108 s (+-0.000000)
+  foreground pixels (all test frames): 131529
+mismatching pixels: 0 of 7680000  -> pixel-identical
+== highway_s2
+[mpi] workers=8  640x480  M=50 K=100 T=30  reps=5
+  background : 0.001844 s (+-0.000235)
+  threshold  : 0.001717 s (+-0.000105)
+  compute    : 0.003561 s (+-0.000295)
+  comm       : 0.017680 s
+  total      : 0.021241 s (+-0.003970)
+  foreground pixels (all test frames): 416972
+mpi,8,640,480,50,100,30,5,0.001843650,0.000235185,0.001717413,0.000104956,0.003561063,0.000295138,0.017680060,0.021241123,0.003970368,416972
+[sequential] loaded data/highway_s2.bin in 0.252 s
+[sequential] workers=1  640x480  M=50 K=100 T=30  reps=1
+  background : 0.039280 s (+-0.000000)
+  threshold  : 0.026469 s (+-0.000000)
+  compute    : 0.065749 s (+-0.000000)
+  comm       : 0.000000 s
+  total      : 0.065749 s (+-0.000000)
+  foreground pixels (all test frames): 416972
+mismatching pixels: 0 of 30720000  -> pixel-identical
+== highway_s4
+[mpi] workers=8  1280x960  M=50 K=100 T=30  reps=5
+  background : 0.014481 s (+-0.000392)
+  threshold  : 0.007863 s (+-0.001078)
+  compute    : 0.022344 s (+-0.000908)
+  comm       : 0.053811 s
+  total      : 0.076154 s (+-0.002626)
+  foreground pixels (all test frames): 1700799
+mpi,8,1280,960,50,100,30,5,0.014480504,0.000391881,0.007863060,0.001078140,0.022343564,0.000908170,0.053810729,0.076154293,0.002625500,1700799
+[sequential] loaded data/highway_s4.bin in 1.015 s
+[sequential] workers=1  1280x960  M=50 K=100 T=30  reps=1
+  background : 0.167106 s (+-0.000000)
+  threshold  : 0.101685 s (+-0.000000)
+  compute    : 0.268791 s (+-0.000000)
+  comm       : 0.000000 s
+  total      : 0.268791 s (+-0.000000)
+  foreground pixels (all test frames): 1700799
+mismatching pixels: 0 of 122880000  -> pixel-identical
+== pedestrians_x1
+[mpi] workers=8  360x240  M=100 K=800 T=30  reps=5
+  background : 0.001489 s (+-0.000073)
+  threshold  : 0.003175 s (+-0.000421)
+  compute    : 0.004663 s (+-0.000477)
+  comm       : 0.027420 s
+  total      : 0.032083 s (+-0.001424)
+  foreground pixels (all test frames): 1502962
+mpi,8,360,240,100,800,30,5,0.001488582,0.000072686,0.003174685,0.000421498,0.004663266,0.000477330,0.027419739,0.032083005,0.001424153,1502962
+[sequential] loaded data/pedestrians_x1.bin in 0.424 s
+[sequential] workers=1  360x240  M=100 K=800 T=30  reps=1
+  background : 0.004764 s (+-0.000000)
+  threshold  : 0.059296 s (+-0.000000)
+  compute    : 0.064060 s (+-0.000000)
+  comm       : 0.000000 s
+  total      : 0.064060 s (+-0.000000)
+  foreground pixels (all test frames): 1502962
+mismatching pixels: 0 of 69120000  -> pixel-identical
