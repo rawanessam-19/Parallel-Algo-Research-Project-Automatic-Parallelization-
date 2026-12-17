@@ -1,0 +1,64 @@
+19 versions found
+
+=== correctness vs sequential ===
+auto_vec             mismatching pixels: 0 of 122880000  -> pixel-identical
+auto_parallel_1      mismatching pixels: 0 of 122880000  -> pixel-identical
+auto_parallel_2      mismatching pixels: 0 of 122880000  -> pixel-identical
+auto_parallel_4      mismatching pixels: 0 of 122880000  -> pixel-identical
+auto_parallel_8      mismatching pixels: 0 of 122880000  -> pixel-identical
+openmp_1             mismatching pixels: 0 of 122880000  -> pixel-identical
+mpi_1                mismatching pixels: 0 of 122880000  -> pixel-identical
+openmp_2             mismatching pixels: 0 of 122880000  -> pixel-identical
+mpi_2                mismatching pixels: 0 of 122880000  -> pixel-identical
+openmp_4             mismatching pixels: 0 of 122880000  -> pixel-identical
+mpi_4                mismatching pixels: 0 of 122880000  -> pixel-identical
+openmp_8             mismatching pixels: 0 of 122880000  -> pixel-identical
+mpi_8                FAILED TO RUN
+ispc                 mismatching pixels: 0 of 122880000  -> pixel-identical
+ispc_omp_1           mismatching pixels: 0 of 122880000  -> pixel-identical
+ispc_omp_2           mismatching pixels: 0 of 122880000  -> pixel-identical
+ispc_omp_4           mismatching pixels: 0 of 122880000  -> pixel-identical
+ispc_omp_8           mismatching pixels: 0 of 122880000  -> pixel-identical
+
+=== timing (30 reps each) ===
+ok   sequential           total 0.227477 s
+ok   auto_vec             total 0.088347 s
+ok   auto_parallel_1      total 0.098662 s
+ok   auto_parallel_2      total 0.088518 s
+ok   auto_parallel_4      total 0.069545 s
+ok   auto_parallel_8      total 0.057788 s
+ok   openmp_1             total 0.101379 s
+ok   mpi_1                total 0.134944 s
+ok   openmp_2             total 0.068997 s
+ok   mpi_2                total 0.107131 s
+ok   openmp_4             total 0.052646 s
+ok   mpi_4                total 0.125725 s
+ok   openmp_8             total 0.064234 s
+FAIL mpi_8  (run it by hand to see the error)
+ok   ispc                 total 0.055933 s
+ok   ispc_omp_1           total 0.055861 s
+ok   ispc_omp_2           total 0.050933 s
+ok   ispc_omp_4           total 0.041113 s
+ok   ispc_omp_8           total 0.041629 s
+
+version               workers    total (s)    speedup efficiency
+sequential                  1     0.227477       1.00       1.00
+auto_vec                    1     0.088347       2.57       2.57
+auto_parallel_1             1     0.098662       2.31       2.31
+auto_parallel_2             2     0.088518       2.57       1.28
+auto_parallel_4             4     0.069545       3.27       0.82
+auto_parallel_8             8     0.057788       3.94       0.49
+openmp_1                    1     0.101379       2.24       2.24
+mpi_1                       1     0.134944       1.69       1.69
+openmp_2                    2     0.068997       3.30       1.65
+mpi_2                       2     0.107131       2.12       1.06
+openmp_4                    4     0.052646       4.32       1.08
+mpi_4                       4     0.125725       1.81       0.45
+openmp_8                    8     0.064234       3.54       0.44
+ispc                        1     0.055933       4.07       4.07
+ispc_omp_1                  1     0.055861       4.07       4.07
+ispc_omp_2                  2     0.050933       4.47       2.23
+ispc_omp_4                  4     0.041113       5.53       1.38
+ispc_omp_8                  8     0.041629       5.46       0.68
+
+saved results/benchmarks/benchmarks_highway_s4.csv and results/summary/summary_highway_s4.csv

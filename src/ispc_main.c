@@ -28,10 +28,14 @@ static void run_once(const Data *d, int n, int thr, uint32_t *sum, uint8_t *mask
         int t = omp_get_thread_num(), nt = omp_get_num_threads();
         int lo = (int)((long long)n * t / nt), hi = (int)((long long)n * (t + 1) / nt);
         estimate_background_ispc(d->train, d->M, n, lo, hi, sum);
+        /* Stage-1 end time: the barrier makes every thread finish stage 1 before
+         * the time is read, and "single" (with its implicit barrier) makes every
+         * thread wait until b is recorded before starting stage 2. The total time
+         * (a..c) is unaffected; this only keeps the per-stage split exact. */
         #pragma omp barrier
-        #pragma omp master
+        #pragma omp single
         b = now_s();
-        /* no barrier needed here: each thread reads only sum[lo..hi) it wrote */
+        /* stage 2: each thread reads only sum[lo..hi), which it wrote itself */
         for (int k = 0; k < d->K; k++)
             classify_frame_ispc(d->test + (size_t)k * n, lo, hi, sum, d->M, thr,
                                 mask + (size_t)k * n);

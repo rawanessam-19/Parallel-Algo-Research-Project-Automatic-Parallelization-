@@ -22,6 +22,8 @@ Speedup over the **vectorized** sequential build (mean of 30 runs). Full tables 
 
 All 16 configurations produced bit-identical masks on all 6 datasets (96 comparisons, 0 mismatching pixels; see `results/logs/log_*.txt`).
 
+All files in `results/benchmarks/`, `results/logs/` and `results/summary/` come from the Ryzen laptop run used in the paper. `results/i5_rerun/` holds a later rerun on a 4-core Intel i5-1035G1 laptop; it is not used in the paper, and there `mpi_8` failed to launch (most likely because 8 ranks were bound to 4 cores), so its `mpi_8` rows are not valid.
+
 ## Project layout
 
 | Path | Contents |

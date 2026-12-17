@@ -1,0 +1,3 @@
+variant,dataset,impl,workers,w,h,M,K,T,reps,bg_mean,bg_std,thr_mean,thr_std,comp_mean,comp_std,comm_mean,total_mean,total_std,fg_pixels
+sequential,highway_x1,sequential,1,320,240,100,1000,30,30,0.006181198,0.000531311,0.090386415,0.003630666,0.096567613,0.003696223,0.000000000,0.096567613,0.003696223,5691803
+sequential_ic,highway_x1,
