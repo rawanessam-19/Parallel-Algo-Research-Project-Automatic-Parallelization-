@@ -40,6 +40,24 @@
   #define MPIRUN "mpirun --allow-run-as-root --oversubscribe --bind-to core:overload-allowed -np"
 #endif
 
+#ifndef _WIN32
+  #include <sys/wait.h>
+#endif
+
+/* Exit status of a command closed with PCLOSE: 0 only if it exited normally with code 0. */
+static int exit_code(int status) {
+#ifdef _WIN32
+    return status;
+#else
+    if (status == -1) return -1;
+    return WIFEXITED(status) ? WEXITSTATUS(status) : -1;
+#endif
+}
+
+/* stderr of every command is appended here (results/logs/stderr_<tag>.txt),
+ * so a failure can be diagnosed afterwards. */
+static char errlog[256] = "";
+
 #define MAXJOBS 64
 typedef struct {
     char name[48];
@@ -47,6 +65,7 @@ typedef struct {
     int workers;
     int omp_env;        /* >0: set OMP_NUM_THREADS before running */
     double total;       /* mean total time (s), filled after timing, <0 = failed */
+    int bad;            /* 1 = failed to run or masks differ from sequential: not timed */
 } Job;
 
 static Job jobs[MAXJOBS];
@@ -59,29 +78,39 @@ static void add_job(const char *name, const char *cmd, int workers, int omp_env)
     strncpy(jobs[njobs].name, name, sizeof jobs[0].name - 1);
     strncpy(jobs[njobs].cmd, cmd, sizeof jobs[0].cmd - 1);
     jobs[njobs].workers = workers; jobs[njobs].omp_env = omp_env; jobs[njobs].total = -1;
+    jobs[njobs].bad = 0;
     njobs++;
 }
 
-/* run a job; returns 1 and fills `line` with the CSV line the program printed on stdout */
+/* run a job; returns 1 and fills `line` with the CSV line the program printed on stdout.
+ * Returns 0 if the program could not start, exited with a non-zero code or printed no
+ * CSV line. Its stderr goes to errlog. */
 static int run_job(const Job *j, int reps, int write_mask, char *line, size_t linelen) {
     char full[1200], buf[2048], num[16];
-    FILE *p;
+    FILE *p, *e;
+    int status;
     line[0] = 0;
+    if ((e = fopen(errlog, "a")) != NULL) { fprintf(e, "== %s (reps %d)\n", j->name, reps); fclose(e); }
     /* Always set OMP_NUM_THREADS, otherwise the value of the previous job leaks
      * into the next one (e.g. the sequential runs after an auto_parallel run). */
     snprintf(num, sizeof num, "%d", j->omp_env > 0 ? j->omp_env : 1);
     SETENV("OMP_NUM_THREADS", num);
     if (write_mask)
-        snprintf(full, sizeof full, "%s -r %d -o " MASKS "%s.bin 2>" NULLDEV, j->cmd, reps, j->name);
+        snprintf(full, sizeof full, "%s -r %d -o " MASKS "%s.bin 2>>%s", j->cmd, reps, j->name, errlog);
     else
-        snprintf(full, sizeof full, "%s -r %d 2>" NULLDEV, j->cmd, reps);
+        snprintf(full, sizeof full, "%s -r %d 2>>%s", j->cmd, reps, errlog);
     p = POPEN(full, "r");
     if (!p) return 0;
     while (fgets(buf, sizeof buf, p))
         if (isalpha((unsigned char)buf[0]) && strchr(buf, ','))   /* the CSV line */
             strncpy(line, buf, linelen - 1);
-    PCLOSE(p);
+    status = exit_code(PCLOSE(p));
     line[linelen - 1] = 0;
+    if (status != 0) {
+        if ((e = fopen(errlog, "a")) != NULL) { fprintf(e, "   exit code %d\n", status); fclose(e); }
+        line[0] = 0;
+        return 0;
+    }
     return line[0] != 0;
 }
 
@@ -112,6 +141,8 @@ int main(int argc, char **argv) {
     }
     if (reps < 1) reps = 1;
     if (system(MKMASKS) != 0) { /* folder may already exist */ }
+    snprintf(errlog, sizeof errlog, RESDIR "logs" SEP "stderr_%s.txt", tag);
+    { FILE *e = fopen(errlog, "w"); if (e) fclose(e); }   /* start empty for this run */
 
     /* ---- list the jobs that can run (missing executables are skipped) ---- */
     snprintf(path, sizeof path, BIN "sequential" EXE);
@@ -166,14 +197,22 @@ int main(int argc, char **argv) {
         snprintf(cp, sizeof cp, BIN "compare_masks" EXE);
         if (!exists(cp)) fprintf(stderr, "missing %s\n", cp);
         for (i = 0; i < njobs; i++) {
-            if (!run_job(&jobs[i], 1, 1, line, sizeof line)) { printf("%-20s FAILED TO RUN\n", jobs[i].name); continue; }
+            int rc = -1;
+            if (!run_job(&jobs[i], 1, 1, line, sizeof line)) {
+                printf("%-20s FAILED TO RUN (see %s)\n", jobs[i].name, errlog);
+                jobs[i].bad = 1;
+                continue;
+            }
             if (i == 0) continue;
-            snprintf(cc, sizeof cc, "%s " MASKS "sequential.bin " MASKS "%s.bin", cp, jobs[i].name);
+            snprintf(cc, sizeof cc, "%s " MASKS "sequential.bin " MASKS "%s.bin 2>>%s", cp, jobs[i].name, errlog);
             p = POPEN(cc, "r");
             out[0] = 0;
-            if (p) { if (!fgets(out, sizeof out, p)) out[0] = 0; PCLOSE(p); }
+            if (p) { if (!fgets(out, sizeof out, p)) out[0] = 0; rc = exit_code(PCLOSE(p)); }
             out[strcspn(out, "\r\n")] = 0;
-            printf("%-20s %s\n", jobs[i].name, out[0] ? out : "compare failed");
+            /* compare_masks exits 0 only when the masks are identical */
+            if (rc != 0) jobs[i].bad = 1;
+            printf("%-20s %s%s\n", jobs[i].name, out[0] ? out : "compare failed",
+                   rc != 0 ? "  -> FAILED, excluded from timing" : "");
         }
     }
 
@@ -184,14 +223,16 @@ int main(int argc, char **argv) {
     fprintf(csv, "impl,workers,w,h,M,K,T,reps,bg_mean,bg_std,thr_mean,thr_std,comp_mean,comp_std,comm_mean,total_mean,total_std,fg_pixels\n");
 
     printf("\n=== timing (%d reps each) ===\n", reps);
+    if (check && jobs[0].bad) { fprintf(stderr, "sequential failed to run (see %s)\n", errlog); return 1; }
     for (i = 0; i < njobs; i++) {
+        if (jobs[i].bad) { printf("SKIP %-20s (failed to run or failed the correctness check)\n", jobs[i].name); continue; }
         if (run_job(&jobs[i], reps, 0, line, sizeof line)) {
             /* replace the program's own impl label by the job name, so every
              * row is unique (e.g. openmp_2 instead of openmp) */
             fprintf(csv, "%s%s", jobs[i].name, strchr(line, ','));
             jobs[i].total = field(line, 15);          /* total_mean */
             printf("ok   %-20s total %.6f s\n", jobs[i].name, jobs[i].total);
-        } else printf("FAIL %s  (run it by hand to see the error)\n", jobs[i].name);
+        } else printf("FAIL %-20s (see %s)\n", jobs[i].name, errlog);
     }
     fclose(csv);
     seq = jobs[0].total;
