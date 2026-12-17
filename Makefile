@@ -3,7 +3,7 @@
 #   make all        sequential, auto_vec, auto_par, openmp, mpi, ispc, ispc_omp, tools
 #   make ablation   extra builds used in the paper's ablation study
 #   make data       build the binary datasets from the CDnet frames
-#   make profile    gprof-instrumented sequential build
+#   make profile    gprof-instrumented sequential build (scripts/profile_gprof.sh runs it)
 #   make bench      build everything and run the full benchmark (scripts/run_all.sh)
 #   make clean
 #
