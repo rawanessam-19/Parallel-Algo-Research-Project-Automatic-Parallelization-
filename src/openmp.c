@@ -8,7 +8,6 @@
 #include <omp.h>
 #include "common.h"
 
-/* Stage 1: every pixel's sum is independent -> split pixels among threads. */
 static void estimate_background(const uint8_t *__restrict train, int M, int n,
                                 uint32_t *__restrict sum) {
     int i;                                   /* declared outside: MSVC C3015 fix */
@@ -21,9 +20,6 @@ static void estimate_background(const uint8_t *__restrict train, int M, int n,
     }
 }
 
-/* Stage 2: one parallel region for all K frames (one fork/join); each thread keeps
- * the same pixel range for every frame; `nowait` removes the per-frame barrier
- * because frames and pixels are independent. */
 static void classify(const uint8_t *__restrict test, int K, int n,
                      const uint32_t *__restrict sum, int M, int T,
                      uint8_t *__restrict mask) {
