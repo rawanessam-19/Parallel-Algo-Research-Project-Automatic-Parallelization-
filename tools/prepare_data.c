@@ -1,7 +1,8 @@
 
-/* prepare_data.c
- * CDnet frames -> grayscale binary dataset.
- * Image loading is handled by image_io.c.
+/*
+ * Turns the CDnet frames into one grayscale .bin file (format in common.h).
+ * Uses the first M frames for training, and the test frames start from the
+ * first frame in temporalROI.txt.
  */
 
 #define _CRT_SECURE_NO_WARNINGS
@@ -13,7 +14,7 @@
 
 static int W0 = 0, H0 = 0;
 
-/* Load one frame as grayscale and optionally upscale using bilinear interpolation. */
+/* s is the scale: with s > 1 the frame is enlarged (bilinear) */
 static uint8_t *load_frame(const char *seq, int idx, int s)
 {
     char path[1024];
@@ -41,7 +42,7 @@ static uint8_t *load_frame(const char *seq, int idx, int s)
             exit(1);
         }
 
-        /* Transfer ownership of the loaded pixels to the caller. */
+        /* the caller frees the pixels */
         uint8_t *pixels = img.pixels;
         img.pixels = NULL;
         return pixels;

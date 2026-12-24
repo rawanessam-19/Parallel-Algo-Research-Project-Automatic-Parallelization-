@@ -1,17 +1,13 @@
 /*
- * mpi.c - distributed-memory version (message passing). Runs on one multicore
- * machine: all MPI processes are placed on its cores.
+ * MPI version. All the processes run on the same machine.
  *
- * Build : mpicc -O3 src/mpi.c -o bin/mpi -lm
- * Run   : mpirun -np 4 bin/mpi data/highway_x1.bin -r 10 -T 30 [-o results/masks/mpi_4.bin]
- *         (Windows / MS-MPI:  mpiexec -n 4 bin\mpi.exe data\highway_x1.bin)
+ * Each rank gets a range of pixels from every frame. Rank 0 loads the data and
+ * sends the chunks, every rank works on its own chunk, then rank 0 collects
+ * the masks.
  *
- * Decomposition: the pixel range [0,n) is split into np contiguous chunks.
- * Rank 0 reads the data, then sends every rank *its chunk of every frame* using
- * an MPI_Type_vector (M or K frames, chunk bytes each, stride n). Every rank
- * computes locally, and rank 0 gathers the mask chunks back with the same
- * kind of datatype. Timings are the MAX over ranks of each phase.
- *   comp = background + threshold,  comm = scatter + gather.
+ * Build: mpicc -O3 -Iinclude src/mpi.c -o bin/mpi -lm
+ * Run:   mpirun -np 4 bin/mpi data/highway_x1.bin -r 10 -T 30
+ *        (on Windows: mpiexec -n 4 bin\mpi.exe data\highway_x1.bin)
  */
 #include <mpi.h>
 #include "common.h"
@@ -58,7 +54,7 @@ int main(int argc, char **argv) {
     const int w = hdr[0], h = hdr[1], M = hdr[2], K = hdr[3];
     const int n = w * h;
 
-    /* chunk sizes / offsets (in pixels) */
+    /* split the pixels between the ranks, the first rem ranks take one extra */
     int *cnt = (int *)malloc(sizeof(int) * np);
     int *off = (int *)malloc(sizeof(int) * np);
     int base = n / np, rem = n % np;
@@ -74,7 +70,8 @@ int main(int argc, char **argv) {
     uint32_t *lsum = (uint32_t *)malloc(sizeof(uint32_t) * (size_t)ln);
     uint8_t *mask = (rank == 0) ? (uint8_t *)malloc((size_t)K * n) : NULL;
 
-    /* derived datatypes on rank 0: "chunk r of every frame" */
+    /* A rank's chunk is not contiguous (one piece from every frame), so rank 0
+     * uses a vector type to send all the pieces in one message. */
     MPI_Datatype *vtrain = NULL, *vtest = NULL;
     if (rank == 0) {
         vtrain = (MPI_Datatype *)malloc(sizeof(MPI_Datatype) * np);
@@ -89,11 +86,11 @@ int main(int argc, char **argv) {
     double *th = (double *)malloc(sizeof(double) * o.reps);
     double *cm = (double *)malloc(sizeof(double) * o.reps);
 
-    for (int rep = -1; rep < o.reps; rep++) {          /* rep = -1 : warm-up */
+    for (int rep = -1; rep < o.reps; rep++) {  /* rep = -1 is a warm-up run */
         MPI_Barrier(MPI_COMM_WORLD);
         double t0 = MPI_Wtime();
 
-        /* ---- scatter ---- */
+        /* rank 0 copies its own chunk and sends the others theirs */
         if (rank == 0) {
             for (int j = 0; j < M; j++)
                 memcpy(ltrain + (size_t)j * ln, d.train + (size_t)j * n + off[0], (size_t)ln);
@@ -109,13 +106,12 @@ int main(int argc, char **argv) {
         }
         double t1 = MPI_Wtime();
 
-        /* ---- local computation ---- */
         estimate_background(ltrain, M, ln, lsum);
         double t2 = MPI_Wtime();
         classify(ltest, K, ln, lsum, M, o.T, lmask);
         double t3 = MPI_Wtime();
 
-        /* ---- gather ---- */
+        /* collect the mask chunks back on rank 0 */
         if (rank == 0) {
             for (int k = 0; k < K; k++)
                 memcpy(mask + (size_t)k * n + off[0], lmask + (size_t)k * ln, (size_t)ln);
@@ -130,10 +126,11 @@ int main(int argc, char **argv) {
         }
         double t4 = MPI_Wtime();
 
+        /* the slowest rank decides the time of each phase */
         double loc[4] = { t1 - t0, t2 - t1, t3 - t2, t4 - t3 }, mx[4];
         MPI_Reduce(loc, mx, 4, MPI_DOUBLE, MPI_MAX, 0, MPI_COMM_WORLD);
         if (rank == 0 && rep >= 0) {
-            cm[rep] = mx[0] + mx[3];   /* scatter + gather */
+            cm[rep] = mx[0] + mx[3];  /* scatter + gather */
             bg[rep] = mx[1];
             th[rep] = mx[2];
         }

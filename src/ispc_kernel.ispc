@@ -1,11 +1,8 @@
-// ispc_kernel.ispc - SPMD-on-SIMD kernels for background subtraction.
+// ISPC kernels for the two stages.
 //
-// Build: ispc -O3 --target=host src/ispc_kernel.ispc -o build/ispc_kernel.o -h build/ispc_kernel_ispc.h
-//
-// Both kernels work on the pixel range [lo, hi) so that the C driver can give
-// each OpenMP thread its own block (ispc_omp build). With lo = 0 and hi = n a
-// single call covers the whole frame (plain ispc build, one core).
-// `n` is the frame size in pixels and is also the stride between frames.
+// They work on pixels lo to hi-1, so in the ispc_omp build each thread can take
+// its own block. The normal ispc build just passes 0 and n (the whole frame).
+// n is the frame size, so train[j * n + i] is pixel i of frame j.
 
 export void estimate_background_ispc(uniform const uint8 train[], uniform int M,
                                      uniform int n, uniform int lo, uniform int hi,

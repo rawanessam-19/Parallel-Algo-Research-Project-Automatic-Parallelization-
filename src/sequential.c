@@ -1,11 +1,8 @@
 /*
- * sequential.c - sequential reference implementation (and auto-vectorization build).
+ * Sequential version. The masks of all the other versions are checked against it.
+ * The auto_vec build uses this same file, just with vectorization turned on.
  *
- * Optional visualization export:
- *   Set EXPORT_VISUALIZATIONS=1 to save the mean background, foreground masks,
- *   and complementary background masks after the timed benchmark repetitions.
- *
- * Image export is deliberately outside the timed loops.
+ * Set EXPORT_VISUALIZATIONS=1 to also save the background and masks as PNGs.
  */
 #include "common.h"
 #include "image_io.h"
@@ -44,7 +41,7 @@ static void classify(const uint8_t *__restrict test, int K, int n,
     }
 }
 
-/* Return the basename of a dataset path without its extension. */
+/* data/highway_x1.bin -> highway_x1 */
 static void dataset_name(const char *path, char *name, size_t cap) {
     const char *base = strrchr(path, '/');
     const char *back = strrchr(path, '\\');
@@ -56,7 +53,6 @@ static void dataset_name(const char *path, char *name, size_t cap) {
     if (dot) *((char *)dot) = '\0';
 }
 
-/* Export already-computed arrays; no algorithm is rerun here. */
 static int export_visualizations(const char *data_path, const Data *d,
                                  const uint32_t *sum, const uint8_t *mask,
                                  int n) {
@@ -74,7 +70,7 @@ static int export_visualizations(const char *data_path, const Data *d,
         return 1;
     }
 
-    /* Mean background: rounded integer average of the training frames. */
+    /* + M/2 so the division rounds instead of truncating */
     for (int i = 0; i < n; i++)
         pixels[i] = (uint8_t)((sum[i] + (uint32_t)d->M / 2u) / (uint32_t)d->M);
 
@@ -86,7 +82,6 @@ static int export_visualizations(const char *data_path, const Data *d,
     snprintf(path, sizeof(path), "%s/mean_background.png", root);
     if (save_image(&image, path) != 0) failed = 1;
 
-    /* Export every testing frame's foreground and complementary background. */
     for (int k = 0; k < d->K; k++) {
         char fg_path[1400], bg_path[1400];
         const uint8_t *fg = mask + (size_t)k * n;
@@ -131,6 +126,7 @@ int main(int argc, char **argv) {
         return 1;
     }
 
+    /* r = -1 is a warm-up run, we don't record it */
     for (int r = -1; r < o.reps; r++) {
         double a = now_s();
         estimate_background(d.train, d.M, n, sum);
@@ -140,7 +136,7 @@ int main(int argc, char **argv) {
         if (r >= 0) { bg[r] = b - a; th[r] = c - b; }
     }
 
-    /* Optional export occurs only after all timed repetitions have completed. */
+    /* saving images is slow, so do it after the timing is finished */
     {
         const char *export_env = getenv("EXPORT_VISUALIZATIONS");
         if (export_env && strcmp(export_env, "0") != 0) {

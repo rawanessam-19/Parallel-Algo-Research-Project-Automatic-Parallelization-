@@ -1,17 +1,12 @@
 /*
- * common.h  -  shared helpers for all background-subtraction implementations
- * (timing, data loading, command-line options, result reporting).
+ * Code shared by all the versions: timer, options, loading the data, results.
  *
- * Data file format (produced by tools/prepare_data.py), little-endian:
- *   int32 w, int32 h, int32 M (training frames), int32 K (test frames)
- *   M * w*h bytes  grayscale training frames
- *   K * w*h bytes  grayscale test frames
+ * Data file (made by tools/prepare_data.c): w, h, M, K as int32, then
+ * M training frames and K test frames, one byte per pixel.
  *
- * Algorithm (identical in every implementation):
- *   sum[i]  = sum_j train[j][i]                         (integer, exact)
- *   mask[k][i] = 255 if |cur[i]*M - sum[i]| > T*M else 0
- * This is exactly |cur - mean| > T with mean = sum/M, but uses integers only,
- * so every implementation must produce a pixel-identical mask.
+ * A pixel is foreground if |pixel - mean| > T. We multiply both sides by M
+ * and use the sum instead of the mean, so everything stays in integers and
+ * all the versions should give exactly the same mask.
  */
 #ifndef COMMON_H
 #define COMMON_H
@@ -40,13 +35,12 @@ static inline double now_s(void) {
 }
 #endif
 
-/* ---------- options ---------- */
 typedef struct {
-    const char *data;   /* path to .bin data file                */
-    int T;              /* threshold (default 30)                */
-    int reps;           /* timed repetitions (default 10)        */
-    int threads;        /* OpenMP threads (default 1)            */
-    const char *out;    /* optional: write masks to this file    */
+    const char *data;   /* path to the .bin file */
+    int T;              /* threshold */
+    int reps;           /* how many timed runs */
+    int threads;
+    const char *out;    /* save the masks here (optional) */
 } Opts;
 
 static inline Opts parse_args(int argc, char **argv) {
@@ -68,10 +62,9 @@ static inline void usage(const char *prog) {
     fprintf(stderr, "usage: %s data.bin [-T threshold] [-r reps] [-t threads] [-o masks.bin]\n", prog);
 }
 
-/* ---------- data ---------- */
 typedef struct {
     int w, h, M, K;
-    uint8_t *buf;     /* whole file payload */
+    uint8_t *buf;     /* all the frames, train and test point inside it */
     uint8_t *train;   /* M frames */
     uint8_t *test;    /* K frames */
 } Data;
@@ -93,7 +86,7 @@ static inline int load_data(const char *path, Data *d) {
     return 0;
 }
 
-/* mask file: int32 w, h, K then K*w*h bytes */
+/* mask file: w, h, K as int32, then the K masks */
 static inline int write_masks(const char *path, int w, int h, int K, const uint8_t *mask) {
     FILE *f = fopen(path, "wb");
     if (!f) { fprintf(stderr, "cannot write %s\n", path); return 1; }
@@ -110,7 +103,6 @@ static inline long long count_fg(const uint8_t *mask, size_t len) {
     return c;
 }
 
-/* ---------- statistics + reporting ---------- */
 static inline void mean_std(const double *v, int n, double *m, double *s) {
     double a = 0.0;
     for (int i = 0; i < n; i++) a += v[i];
@@ -122,13 +114,10 @@ static inline void mean_std(const double *v, int n, double *m, double *s) {
 }
 
 /*
- * Prints ONE csv line on stdout (parsed by tools/run_benchmarks.py):
- * impl,workers,w,h,M,K,T,reps,bg_mean,bg_std,thr_mean,thr_std,
- * comp_mean,comp_std,comm_mean,total_mean,total_std,fg_pixels
- *   comp  = background estimation + thresholding (pure computation)
- *   comm  = MPI scatter/gather time (0 for non-MPI versions)
- *   total = comp + comm
- * and a human readable summary on stderr. All times in seconds.
+ * Prints one CSV line on stdout, which tools/run_benchmarks.c reads, so keep
+ * the column order the same in both. The readable summary goes to stderr.
+ * comp = background + threshold, comm = MPI send/receive time (0 for the
+ * others), total = comp + comm. Times are in seconds.
  */
 static inline void report(const char *impl, int workers, int w, int h, int M, int K,
                           int T, int reps, const double *bg, const double *thr,

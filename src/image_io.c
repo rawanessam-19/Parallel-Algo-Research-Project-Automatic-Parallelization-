@@ -23,7 +23,6 @@
     #define MAKE_DIR(p) mkdir((p), 0755)
 #endif
 
-/* Load one image as grayscale. */
 GrayImage load_image(const char *file_path)
 {
     GrayImage img;
@@ -58,7 +57,6 @@ GrayImage load_image(const char *file_path)
     return img;
 }
 
-/* Check supported image extensions. */
 static int has_image_ext(const char *name)
 {
     const char *dot = strrchr(name, '.');
@@ -79,7 +77,6 @@ static int has_image_ext(const char *name)
            !strcmp(ext, ".bmp");
 }
 
-/* Sort image names alphabetically. */
 static int cmp_names(const void *a, const void *b)
 {
     return strcmp(
@@ -88,7 +85,6 @@ static int cmp_names(const void *a, const void *b)
     );
 }
 
-/* Collect image filenames from a folder. */
 static int list_files(const char *folder, char ***names_out)
 {
     char **names = NULL;
@@ -198,7 +194,6 @@ allocation_error:
     return -1;
 }
 
-/* Load all images in a folder. */
 int load_images(const char *folder, GrayImage **out, int *count)
 {
     char **names = NULL;
@@ -270,7 +265,7 @@ int load_images(const char *folder, GrayImage **out, int *count)
     return 0;
 }
 
-/* Save a grayscale image as PNG. */
+/* Saves as PNG. Only creates the last folder in the path, not its parents. */
 int save_image(const GrayImage *image, const char *file_path)
 {
     char dir[1024];
@@ -315,7 +310,6 @@ int save_image(const GrayImage *image, const char *file_path)
     return 0;
 }
 
-/* Release one image. */
 void free_image(GrayImage *image)
 {
     if (image) {
@@ -324,7 +318,6 @@ void free_image(GrayImage *image)
     }
 }
 
-/* Release an array of images. */
 void free_images(GrayImage *images, int count)
 {
     if (!images)

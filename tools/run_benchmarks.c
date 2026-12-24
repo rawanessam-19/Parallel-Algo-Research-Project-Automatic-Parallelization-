@@ -1,12 +1,12 @@
-/* run_benchmarks.c - runs every built version, collects timings, checks correctness.
+/*
+ * Runs all the versions we built, checks their masks, and saves the timings.
  *
- * Build: cl /O2 tools\run_benchmarks.c /Fe:bin\run_benchmarks.exe /Fo:build\
- * Run  : bin\run_benchmarks.exe <data.bin> <tag> <reps> <threads> [--check] [-T n]
- * e.g.   bin\run_benchmarks.exe data\highway_x1.bin highway_x1 1 1,2,4 --check
- *        bin\run_benchmarks.exe data\highway_x1.bin highway_x1 10 1,2,4,8
- * Output: results\benchmarks\benchmarks_<tag>.csv   (raw rows printed by each program)
- *         results\summary\summary_<tag>.csv      (mean total time, speedup, efficiency)
- * Use paths without spaces (relative paths from the project root are fine).
+ * Run: bin/run_benchmarks <data.bin> <tag> <reps> <threads> [--check] [-T n]
+ *      bin/run_benchmarks data/highway_x1.bin highway_x1 10 1,2,4,8 --check
+ *
+ * Saves results/benchmarks/benchmarks_<tag>.csv (times) and
+ * results/summary/summary_<tag>.csv (speedup and efficiency).
+ * The paths can't have spaces in them.
  */
 #define _CRT_SECURE_NO_WARNINGS
 #include <stdio.h>
@@ -44,7 +44,7 @@
   #include <sys/wait.h>
 #endif
 
-/* Exit status of a command closed with PCLOSE: 0 only if it exited normally with code 0. */
+/* on Linux pclose gives a wait status, so we have to take the exit code out of it */
 static int exit_code(int status) {
 #ifdef _WIN32
     return status;
@@ -54,18 +54,17 @@ static int exit_code(int status) {
 #endif
 }
 
-/* stderr of every command is appended here (results/logs/stderr_<tag>.txt),
- * so a failure can be diagnosed afterwards. */
+/* what the programs print on stderr is saved here, to check when something fails */
 static char errlog[256] = "";
 
 #define MAXJOBS 64
 typedef struct {
     char name[48];
-    char cmd[512];      /* command without -r / -o */
+    char cmd[512];      /* without -r and -o */
     int workers;
-    int omp_env;        /* >0: set OMP_NUM_THREADS before running */
-    double total;       /* mean total time (s), filled after timing, <0 = failed */
-    int bad;            /* 1 = failed to run or masks differ from sequential: not timed */
+    int omp_env;        /* value for OMP_NUM_THREADS, 0 = use 1 */
+    double total;       /* mean total time in seconds, -1 = no result */
+    int bad;            /* 1 = crashed or wrong masks, so we don't time it */
 } Job;
 
 static Job jobs[MAXJOBS];
@@ -82,17 +81,14 @@ static void add_job(const char *name, const char *cmd, int workers, int omp_env)
     njobs++;
 }
 
-/* run a job; returns 1 and fills `line` with the CSV line the program printed on stdout.
- * Returns 0 if the program could not start, exited with a non-zero code or printed no
- * CSV line. Its stderr goes to errlog. */
+/* runs one job and puts its CSV line in `line`, returns 0 if it failed */
 static int run_job(const Job *j, int reps, int write_mask, char *line, size_t linelen) {
     char full[1200], buf[2048], num[16];
     FILE *p, *e;
     int status;
     line[0] = 0;
     if ((e = fopen(errlog, "a")) != NULL) { fprintf(e, "== %s (reps %d)\n", j->name, reps); fclose(e); }
-    /* Always set OMP_NUM_THREADS, otherwise the value of the previous job leaks
-     * into the next one (e.g. the sequential runs after an auto_parallel run). */
+    /* set it every time, otherwise the next job gets the value from the last one */
     snprintf(num, sizeof num, "%d", j->omp_env > 0 ? j->omp_env : 1);
     SETENV("OMP_NUM_THREADS", num);
     if (write_mask)
@@ -102,7 +98,7 @@ static int run_job(const Job *j, int reps, int write_mask, char *line, size_t li
     p = POPEN(full, "r");
     if (!p) return 0;
     while (fgets(buf, sizeof buf, p))
-        if (isalpha((unsigned char)buf[0]) && strchr(buf, ','))   /* the CSV line */
+        if (isalpha((unsigned char)buf[0]) && strchr(buf, ','))
             strncpy(line, buf, linelen - 1);
     status = exit_code(PCLOSE(p));
     line[linelen - 1] = 0;
@@ -114,7 +110,7 @@ static int run_job(const Job *j, int reps, int write_mask, char *line, size_t li
     return line[0] != 0;
 }
 
-/* field idx (0-based) of a CSV line as double; columns follow common.h's report() */
+/* gets column idx (from 0) of the CSV line, the order is in report() in common.h */
 static double field(const char *line, int idx) {
     char tmp[2048], *t; int i = 0;
     strncpy(tmp, line, sizeof tmp - 1); tmp[sizeof tmp - 1] = 0;
@@ -140,11 +136,11 @@ int main(int argc, char **argv) {
         else if (!strcmp(argv[i], "-T") && i + 1 < argc) T = atoi(argv[++i]);
     }
     if (reps < 1) reps = 1;
-    if (system(MKMASKS) != 0) { /* folder may already exist */ }
+    if (system(MKMASKS) != 0) { /* fine if the folders are already there */ }
     snprintf(errlog, sizeof errlog, RESDIR "logs" SEP "stderr_%s.txt", tag);
-    { FILE *e = fopen(errlog, "w"); if (e) fclose(e); }   /* start empty for this run */
+    { FILE *e = fopen(errlog, "w"); if (e) fclose(e); }  /* clear the old log */
 
-    /* ---- list the jobs that can run (missing executables are skipped) ---- */
+    /* add the versions that are built, skip the missing ones */
     snprintf(path, sizeof path, BIN "sequential" EXE);
     if (!exists(path)) { fprintf(stderr, "missing %s - run build first\n", path); return 1; }
     snprintf(cmd, sizeof cmd, "%s %s -T %d", path, data, T);
@@ -190,7 +186,7 @@ int main(int argc, char **argv) {
 
     printf("%d versions found\n", njobs);
 
-    /* ---- correctness: run once with -o, compare each mask file with sequential ---- */
+    /* run each version once and compare its masks with the sequential ones */
     if (check) {
         char cp[256], cc[1024], out[512]; FILE *p;
         printf("\n=== correctness vs sequential ===\n");
@@ -209,14 +205,12 @@ int main(int argc, char **argv) {
             out[0] = 0;
             if (p) { if (!fgets(out, sizeof out, p)) out[0] = 0; rc = exit_code(PCLOSE(p)); }
             out[strcspn(out, "\r\n")] = 0;
-            /* compare_masks exits 0 only when the masks are identical */
             if (rc != 0) jobs[i].bad = 1;
             printf("%-20s %s%s\n", jobs[i].name, out[0] ? out : "compare failed",
                    rc != 0 ? "  -> FAILED, excluded from timing" : "");
         }
     }
 
-    /* ---- timing ---- */
     snprintf(path, sizeof path, RESDIR "benchmarks" SEP "benchmarks_%s.csv", tag);
     csv = fopen(path, "w");
     if (!csv) { fprintf(stderr, "cannot write %s (does results/benchmarks exist?)\n", path); return 1; }
@@ -227,17 +221,16 @@ int main(int argc, char **argv) {
     for (i = 0; i < njobs; i++) {
         if (jobs[i].bad) { printf("SKIP %-20s (failed to run or failed the correctness check)\n", jobs[i].name); continue; }
         if (run_job(&jobs[i], reps, 0, line, sizeof line)) {
-            /* replace the program's own impl label by the job name, so every
-             * row is unique (e.g. openmp_2 instead of openmp) */
+            /* write our own name so we get openmp_2, openmp_4... and not just openmp */
             fprintf(csv, "%s%s", jobs[i].name, strchr(line, ','));
-            jobs[i].total = field(line, 15);          /* total_mean */
+            jobs[i].total = field(line, 15);  /* total_mean */
             printf("ok   %-20s total %.6f s\n", jobs[i].name, jobs[i].total);
         } else printf("FAIL %-20s (see %s)\n", jobs[i].name, errlog);
     }
     fclose(csv);
     seq = jobs[0].total;
 
-    /* ---- summary: speedup = sequential total / this total, efficiency = speedup / workers ---- */
+    /* speedup = sequential time / this time, efficiency = speedup / workers */
     snprintf(path, sizeof path, RESDIR "summary" SEP "summary_%s.csv", tag);
     sum = fopen(path, "w");
     printf("\n%-20s %8s %12s %10s %10s\n", "version", "workers", "total (s)", "speedup", "efficiency");

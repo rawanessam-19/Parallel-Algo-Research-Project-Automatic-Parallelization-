@@ -1,7 +1,6 @@
-/* compare_masks.c - count mismatching pixels between two mask files.
- * Mask file: int32 w,h,K then K*w*h bytes (written by write_masks in common.h).
- * Build: cl /O2 tools\compare_masks.c /Fe:bin\compare_masks.exe /Fo:build\
- * Run  : bin\compare_masks.exe a.bin b.bin      (exit code 0 = identical)
+/*
+ * Counts how many pixels are different between two mask files.
+ * Run: bin/compare_masks a.bin b.bin   (returns 0 if they are the same)
  */
 #include <stdio.h>
 #include <stdlib.h>

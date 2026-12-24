@@ -1,19 +1,19 @@
 /*
- * auto_parallel.c - compiler-driven automatic parallelization (GCC).
+ * Automatic parallelization: GCC makes the threads, we don't write any pragmas.
  *
- * NO OpenMP pragmas here. The loops are written as simple counted loops over
- * __restrict-qualified arrays so that GCC can prove they are independent and
- * parallelize them itself (-ftree-parallelize-loops=N). The thread count is
- * fixed at COMPILE time, so one executable is built per N (see Makefile):
+ * We only keep the loops simple and mark the arrays __restrict, so GCC knows
+ * they don't overlap and can prove the iterations are independent.
+ *
+ * The number of threads is fixed when compiling, so we build one program for
+ * each thread count (the Makefile does this):
  *
  *   gcc -O3 -fopenmp -ftree-parallelize-loops=4 -DNTHREADS=4 \
- *       -fopt-info-vec -fdump-tree-parloops-details src/auto_parallel.c -o bin/auto_parallel_4 -lm
+ *       -fopt-info-vec -fdump-tree-parloops-details -Iinclude \
+ *       src/auto_parallel.c -o bin/auto_parallel_4 -lm
  *
- *   -fopt-info-vec                    -> prints which loops were auto-vectorized
- *   -fdump-tree-parloops-details      -> writes *.parloops2 dump: "SUCCESS: may be
- *                                        parallelized" / "FAILED: <reason>" per loop
- *
- * (-fopenmp is only needed so the GCC runtime library libgomp is linked.)
+ * -fopt-info-vec shows which loops got vectorized, and the parloops dump says
+ * SUCCESS or FAILED (with the reason) for each loop.
+ * -fopenmp is only there to link libgomp, which GCC uses for the threads.
  */
 #include "common.h"
 
@@ -22,8 +22,8 @@
 #endif
 
 #ifndef INTERCHANGE
-/* Original loop order: pixel loop outside, frame loop inside.
- * The inner loop walks memory with stride n (one frame apart). */
+/* Original order: for each pixel, go over all the frames.
+ * Each step of the inner loop jumps a whole frame (n bytes) in memory. */
 static void estimate_background(const uint8_t *__restrict train, int M, int n,
                                 uint32_t *__restrict sum) {
     for (int i = 0; i < n; i++) {
@@ -33,9 +33,9 @@ static void estimate_background(const uint8_t *__restrict train, int M, int n,
     }
 }
 #else
-/* Interchanged loop order (-DINTERCHANGE): frame loop outside, pixel loop
- * inside. The inner loop is now unit-stride, so it vectorizes, and every
- * iteration still writes a different sum[i], so it stays parallel. */
+/* Swapped order (-DINTERCHANGE): for each frame, go over all the pixels.
+ * Now we read memory in order, so GCC can vectorize the inner loop. Each
+ * iteration still writes its own sum[i], so it can run in parallel too. */
 static void estimate_background(const uint8_t *__restrict train, int M, int n,
                                 uint32_t *__restrict sum) {
     for (int i = 0; i < n; i++) sum[i] = 0;
