@@ -1,10 +1,3 @@
-/*
- * OpenMP version.
- *
- * Build: gcc -O3 -fopenmp -Iinclude src/openmp.c -o bin/openmp -lm
- * Run:   bin/openmp data/highway_x1.bin -t 4 -r 10 -T 30
- *        (-t is the number of threads)
- */
 #include <omp.h>
 #include "common.h"
 

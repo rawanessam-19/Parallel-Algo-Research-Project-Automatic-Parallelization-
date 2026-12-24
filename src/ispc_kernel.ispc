@@ -1,9 +1,3 @@
-// ISPC kernels for the two stages.
-//
-// They work on pixels lo to hi-1, so in the ispc_omp build each thread can take
-// its own block. The normal ispc build just passes 0 and n (the whole frame).
-// n is the frame size, so train[j * n + i] is pixel i of frame j.
-
 export void estimate_background_ispc(uniform const uint8 train[], uniform int M,
                                      uniform int n, uniform int lo, uniform int hi,
                                      uniform uint32 sum[]) {

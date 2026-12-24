@@ -1,9 +1,3 @@
-/*
- * Sequential version. The masks of all the other versions are checked against it.
- * The auto_vec build uses this same file, just with vectorization turned on.
- *
- * Set EXPORT_VISUALIZATIONS=1 to also save the background and masks as PNGs.
- */
 #include "common.h"
 #include "image_io.h"
 

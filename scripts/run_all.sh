@@ -1,7 +1,4 @@
 #!/bin/sh
-# run_all.sh - full experiment used in the Phase 2 paper.
-# Run from the project root after `make all ablation data`.
-#   sh scripts/run_all.sh [reps] [threads]
 set -e
 REPS=${1:-30}
 THREADS=${2:-1,2,4,8}

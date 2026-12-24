@@ -1,7 +1,4 @@
 #!/bin/sh
-# Profile the sequential code with perf and Intel VTune (run from the repo root, in Linux/WSL).
-#   sh scripts/profile_perf_vtune.sh
-# Writes results/profiling/perf_*.txt and vtune_*.txt
 OUT=results/profiling
 mkdir -p "$OUT" bin
 

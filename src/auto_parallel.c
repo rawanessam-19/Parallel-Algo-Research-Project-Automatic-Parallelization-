@@ -1,20 +1,3 @@
-/*
- * Automatic parallelization: GCC makes the threads, we don't write any pragmas.
- *
- * We only keep the loops simple and mark the arrays __restrict, so GCC knows
- * they don't overlap and can prove the iterations are independent.
- *
- * The number of threads is fixed when compiling, so we build one program for
- * each thread count (the Makefile does this):
- *
- *   gcc -O3 -fopenmp -ftree-parallelize-loops=4 -DNTHREADS=4 \
- *       -fopt-info-vec -fdump-tree-parloops-details -Iinclude \
- *       src/auto_parallel.c -o bin/auto_parallel_4 -lm
- *
- * -fopt-info-vec shows which loops got vectorized, and the parloops dump says
- * SUCCESS or FAILED (with the reason) for each loop.
- * -fopenmp is only there to link libgomp, which GCC uses for the threads.
- */
 #include "common.h"
 
 #ifndef NTHREADS

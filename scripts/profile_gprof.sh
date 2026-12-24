@@ -1,11 +1,4 @@
 #!/bin/sh
-# Profile the sequential code with gprof (run from the repo root, in Linux/WSL).
-#   sh scripts/profile_gprof.sh
-# Writes results/profiling/gprof_laptop_x1.txt and gprof_laptop_x4.txt
-#
-# gprof samples every 10 ms, so the runs must be long: we use 100 repetitions
-# on highway_x1 and 50 on highway_x4 (with the default 10 reps there are too
-# few samples for a stable split).
 OUT=results/profiling
 mkdir -p "$OUT" bin
 

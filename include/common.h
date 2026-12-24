@@ -1,13 +1,3 @@
-/*
- * Code shared by all the versions: timer, options, loading the data, results.
- *
- * Data file (made by tools/prepare_data.c): w, h, M, K as int32, then
- * M training frames and K test frames, one byte per pixel.
- *
- * A pixel is foreground if |pixel - mean| > T. We multiply both sides by M
- * and use the sum instead of the mean, so everything stays in integers and
- * all the versions should give exactly the same mask.
- */
 #ifndef COMMON_H
 #define COMMON_H
 

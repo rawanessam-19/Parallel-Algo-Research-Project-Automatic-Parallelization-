@@ -1,7 +1,3 @@
-/*
- * Counts how many pixels are different between two mask files.
- * Run: bin/compare_masks a.bin b.bin   (returns 0 if they are the same)
- */
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>

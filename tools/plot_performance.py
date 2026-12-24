@@ -1,18 +1,3 @@
-"""plot_performance.py - figures and summary tables for the Phase 2 paper.
-
-Reads the raw CSVs written by tools/run_benchmarks.c (results/benchmarks/benchmarks_<tag>.csv)
-and results/benchmarks/ablation.csv, and writes:
-  results/figures/*.pdf / *.png      figures used in the paper
-  results/summary/summary_all.csv            one row per (dataset, version) with both speedups
-
-Speedup is reported against two baselines:
-  scalar     = bin/sequential (auto-vectorization disabled)
-  vectorized = bin/auto_vec   (same source, compiler SIMD on)  <- the fair one
-Error bars are one standard deviation over the timed repetitions; for ratios
-the relative errors of numerator and denominator are combined.
-
-Run from the project root:  python tools/plot_performance.py
-"""
 import csv
 import math
 from pathlib import Path

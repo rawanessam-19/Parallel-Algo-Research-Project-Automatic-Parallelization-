@@ -1,13 +1,3 @@
-/*
- * Runs all the versions we built, checks their masks, and saves the timings.
- *
- * Run: bin/run_benchmarks <data.bin> <tag> <reps> <threads> [--check] [-T n]
- *      bin/run_benchmarks data/highway_x1.bin highway_x1 10 1,2,4,8 --check
- *
- * Saves results/benchmarks/benchmarks_<tag>.csv (times) and
- * results/summary/summary_<tag>.csv (speedup and efficiency).
- * The paths can't have spaces in them.
- */
 #define _CRT_SECURE_NO_WARNINGS
 #include <stdio.h>
 #include <stdlib.h>

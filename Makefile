@@ -1,15 +1,3 @@
-# Makefile - Linux / WSL2 / MSYS2 (GCC). Run from the project root.
-#
-#   make all        sequential, auto_vec, auto_par, openmp, mpi, ispc, ispc_omp, tools
-#   make ablation   extra builds used in the paper's ablation study
-#   make data       build the binary datasets from the CDnet frames
-#   make profile    gprof-instrumented sequential build (scripts/profile_gprof.sh runs it)
-#   make bench      build everything and run the full benchmark (scripts/run_all.sh)
-#   make clean
-#
-# ARCH is applied to every C build and ISPC uses --target=host.
-# Set ARCH= (empty) for a portable SSE2 build.
-
 CC      ?= gcc
 MPICC   ?= mpicc
 ISPC    ?= ispc

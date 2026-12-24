@@ -1,10 +1,3 @@
-
-/*
- * Turns the CDnet frames into one grayscale .bin file (format in common.h).
- * Uses the first M frames for training, and the test frames start from the
- * first frame in temporalROI.txt.
- */
-
 #define _CRT_SECURE_NO_WARNINGS
 
 #include "image_io.h"

@@ -1,14 +1,3 @@
-/*
- * MPI version. All the processes run on the same machine.
- *
- * Each rank gets a range of pixels from every frame. Rank 0 loads the data and
- * sends the chunks, every rank works on its own chunk, then rank 0 collects
- * the masks.
- *
- * Build: mpicc -O3 -Iinclude src/mpi.c -o bin/mpi -lm
- * Run:   mpirun -np 4 bin/mpi data/highway_x1.bin -r 10 -T 30
- *        (on Windows: mpiexec -n 4 bin\mpi.exe data\highway_x1.bin)
- */
 #include <mpi.h>
 #include "common.h"
 
