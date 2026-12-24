@@ -16,6 +16,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+#ifndef INTERCHANGE
+/* Original order: for each pixel, go over all the frames. */
 static void estimate_background(const uint8_t *__restrict train, int M, int n,
                                 uint32_t *__restrict sum) {
     for (int i = 0; i < n; i++) {
@@ -24,7 +26,18 @@ static void estimate_background(const uint8_t *__restrict train, int M, int n,
         sum[i] = s;
     }
 }
-
+#else
+/* Swapped order (-DINTERCHANGE): for each frame, go over all the pixels,
+ * so we read memory in order instead of jumping a whole frame each step. */
+static void estimate_background(const uint8_t *__restrict train, int M, int n,
+                                uint32_t *__restrict sum) {
+    for (int i = 0; i < n; i++) sum[i] = 0;
+    for (int j = 0; j < M; j++) {
+        const uint8_t *__restrict row = train + (size_t)j * n;
+        for (int i = 0; i < n; i++) sum[i] += row[i];
+    }
+}
+#endif
 
 static void classify(const uint8_t *__restrict test, int K, int n,
                      const uint32_t *__restrict sum, int M, int T,
