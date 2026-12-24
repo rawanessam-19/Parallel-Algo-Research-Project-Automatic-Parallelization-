@@ -34,7 +34,6 @@
   #include <sys/wait.h>
 #endif
 
-/* on Linux pclose gives a wait status, so we have to take the exit code out of it */
 static int exit_code(int status) {
 #ifdef _WIN32
     return status;
@@ -44,17 +43,16 @@ static int exit_code(int status) {
 #endif
 }
 
-/* what the programs print on stderr is saved here, to check when something fails */
 static char errlog[256] = "";
 
 #define MAXJOBS 64
 typedef struct {
     char name[48];
-    char cmd[512];      /* without -r and -o */
+    char cmd[512];      
     int workers;
-    int omp_env;        /* value for OMP_NUM_THREADS, 0 = use 1 */
-    double total;       /* mean total time in seconds, -1 = no result */
-    int bad;            /* 1 = crashed or wrong masks, so we don't time it */
+    int omp_env;        
+    double total;       
+    int bad;            
 } Job;
 
 static Job jobs[MAXJOBS];
@@ -71,14 +69,13 @@ static void add_job(const char *name, const char *cmd, int workers, int omp_env)
     njobs++;
 }
 
-/* runs one job and puts its CSV line in `line`, returns 0 if it failed */
 static int run_job(const Job *j, int reps, int write_mask, char *line, size_t linelen) {
     char full[1200], buf[2048], num[16];
     FILE *p, *e;
     int status;
     line[0] = 0;
     if ((e = fopen(errlog, "a")) != NULL) { fprintf(e, "== %s (reps %d)\n", j->name, reps); fclose(e); }
-    /* set it every time, otherwise the next job gets the value from the last one */
+    
     snprintf(num, sizeof num, "%d", j->omp_env > 0 ? j->omp_env : 1);
     SETENV("OMP_NUM_THREADS", num);
     if (write_mask)
@@ -100,7 +97,6 @@ static int run_job(const Job *j, int reps, int write_mask, char *line, size_t li
     return line[0] != 0;
 }
 
-/* gets column idx (from 0) of the CSV line, the order is in report() in common.h */
 static double field(const char *line, int idx) {
     char tmp[2048], *t; int i = 0;
     strncpy(tmp, line, sizeof tmp - 1); tmp[sizeof tmp - 1] = 0;
@@ -126,11 +122,10 @@ int main(int argc, char **argv) {
         else if (!strcmp(argv[i], "-T") && i + 1 < argc) T = atoi(argv[++i]);
     }
     if (reps < 1) reps = 1;
-    if (system(MKMASKS) != 0) { /* fine if the folders are already there */ }
+    if (system(MKMASKS) != 0) {  }
     snprintf(errlog, sizeof errlog, RESDIR "logs" SEP "stderr_%s.txt", tag);
-    { FILE *e = fopen(errlog, "w"); if (e) fclose(e); }  /* clear the old log */
+    { FILE *e = fopen(errlog, "w"); if (e) fclose(e); }  
 
-    /* add the versions that are built, skip the missing ones */
     snprintf(path, sizeof path, BIN "sequential" EXE);
     if (!exists(path)) { fprintf(stderr, "missing %s - run build first\n", path); return 1; }
     snprintf(cmd, sizeof cmd, "%s %s -T %d", path, data, T);
@@ -176,7 +171,6 @@ int main(int argc, char **argv) {
 
     printf("%d versions found\n", njobs);
 
-    /* run each version once and compare its masks with the sequential ones */
     if (check) {
         char cp[256], cc[1024], out[512]; FILE *p;
         printf("\n=== correctness vs sequential ===\n");
@@ -211,16 +205,15 @@ int main(int argc, char **argv) {
     for (i = 0; i < njobs; i++) {
         if (jobs[i].bad) { printf("SKIP %-20s (failed to run or failed the correctness check)\n", jobs[i].name); continue; }
         if (run_job(&jobs[i], reps, 0, line, sizeof line)) {
-            /* write our own name so we get openmp_2, openmp_4... and not just openmp */
+            
             fprintf(csv, "%s%s", jobs[i].name, strchr(line, ','));
-            jobs[i].total = field(line, 15);  /* total_mean */
+            jobs[i].total = field(line, 15);  
             printf("ok   %-20s total %.6f s\n", jobs[i].name, jobs[i].total);
         } else printf("FAIL %-20s (see %s)\n", jobs[i].name, errlog);
     }
     fclose(csv);
     seq = jobs[0].total;
 
-    /* speedup = sequential time / this time, efficiency = speedup / workers */
     snprintf(path, sizeof path, RESDIR "summary" SEP "summary_%s.csv", tag);
     sum = fopen(path, "w");
     printf("\n%-20s %8s %12s %10s %10s\n", "version", "workers", "total (s)", "speedup", "efficiency");

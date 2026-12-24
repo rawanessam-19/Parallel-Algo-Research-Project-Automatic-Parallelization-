@@ -5,8 +5,7 @@
 #endif
 
 #ifndef INTERCHANGE
-/* Original order: for each pixel, go over all the frames.
- * Each step of the inner loop jumps a whole frame (n bytes) in memory. */
+// Calculate the background sum for each pixel
 static void estimate_background(const uint8_t *__restrict train, int M, int n,
                                 uint32_t *__restrict sum) {
     for (int i = 0; i < n; i++) {
@@ -16,9 +15,7 @@ static void estimate_background(const uint8_t *__restrict train, int M, int n,
     }
 }
 #else
-/* Swapped order (-DINTERCHANGE): for each frame, go over all the pixels.
- * Now we read memory in order, so GCC can vectorize the inner loop. Each
- * iteration still writes its own sum[i], so it can run in parallel too. */
+// Calculate the background using a different loop order
 static void estimate_background(const uint8_t *__restrict train, int M, int n,
                                 uint32_t *__restrict sum) {
     for (int i = 0; i < n; i++) sum[i] = 0;
@@ -29,6 +26,7 @@ static void estimate_background(const uint8_t *__restrict train, int M, int n,
 }
 #endif
 
+// Compare each pixel with the estimated background
 static void classify_frame(const uint8_t *__restrict cur, int n,
                            const uint32_t *__restrict sum, int M, int32_t thr,
                            uint8_t *__restrict out) {
@@ -40,12 +38,16 @@ static void classify_frame(const uint8_t *__restrict cur, int n,
 }
 
 int main(int argc, char **argv) {
+    // Read the input arguments
     Opts o = parse_args(argc, argv);
     if (!o.data) { usage(argv[0]); return 1; }
 
+    // Load the video data
     Data d;
     if (load_data(o.data, &d)) return 1;
     int n = d.w * d.h;
+
+    // Allocate memory for the results
     uint32_t *sum = (uint32_t *)malloc(sizeof(uint32_t) * (size_t)n);
     uint8_t *mask = (uint8_t *)malloc((size_t)d.K * n);
     double *bg = (double *)malloc(sizeof(double) * o.reps);
@@ -53,6 +55,7 @@ int main(int argc, char **argv) {
     double *cm = (double *)calloc(o.reps, sizeof(double));
     const int32_t thr = (int32_t)o.T * d.M;
 
+    // Run the background estimation and frame classification
     for (int r = -1; r < o.reps; r++) {
         double a = now_s();
         estimate_background(d.train, d.M, n, sum);
@@ -63,8 +66,13 @@ int main(int argc, char **argv) {
         if (r >= 0) { bg[r] = b - a; th[r] = c - b; }
     }
 
+    // Count the detected foreground pixels
     long long fg = count_fg(mask, (size_t)d.K * n);
+
+    // Save the masks if an output path is given
     if (o.out) write_masks(o.out, d.w, d.h, d.K, mask);
+
+    // Print the performance results
     report("auto_par", NTHREADS, d.w, d.h, d.M, d.K, o.T, o.reps, bg, th, cm, fg);
     return 0;
 }

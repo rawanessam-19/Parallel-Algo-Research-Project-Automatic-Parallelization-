@@ -3,7 +3,7 @@
 
 static void estimate_background(const uint8_t *__restrict train, int M, int n,
                                 uint32_t *__restrict sum) {
-    int i;  /* MSVC gives error C3015 if i is declared inside the omp for */
+    int i;  
     #pragma omp parallel for schedule(static)
     for (i = 0; i < n; i++) {
         uint32_t s = 0;
